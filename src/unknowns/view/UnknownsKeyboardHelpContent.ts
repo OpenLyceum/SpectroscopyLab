@@ -1,15 +1,30 @@
-/**
- * UnknownsKeyboardHelpContent.ts
- *
- * Keyboard Shortcuts dialog for the Unknowns screen: the candidates and controls are standard
- * buttons and radio buttons, so the stock basic-actions section covers them. Wired via the
- * Screen's createKeyboardHelpNode.
- */
-
-import { BasicActionsKeyboardHelpSection, TwoColumnKeyboardHelpContent } from "scenerystack/scenery-phet";
+import {
+  BasicActionsKeyboardHelpSection,
+  KeyboardHelpIconFactory,
+  KeyboardHelpSection,
+  KeyboardHelpSectionRow,
+  TwoColumnKeyboardHelpContent,
+} from "scenerystack/scenery-phet";
+import { StringManager } from "../../i18n/StringManager.js";
 
 export class UnknownsKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
   public constructor() {
-    super([new BasicActionsKeyboardHelpSection()], []);
+    const help = StringManager.getInstance().getUnknownsA11yStrings().keyboardHelp;
+    const section = new KeyboardHelpSection(help.headingStringProperty, [
+      KeyboardHelpSectionRow.labelWithIcon(
+        help.changeSelectionStringProperty,
+        KeyboardHelpIconFactory.arrowKeysRowIcon(),
+        {
+          labelInnerContent: help.changeSelectionDescriptionStringProperty,
+        },
+      ),
+      KeyboardHelpSectionRow.labelWithIcon(help.chooseCandidateStringProperty, KeyboardHelpIconFactory.spaceOrEnter(), {
+        labelInnerContent: help.chooseCandidateDescriptionStringProperty,
+      }),
+      KeyboardHelpSectionRow.labelWithIcon(help.newRoundStringProperty, KeyboardHelpIconFactory.spaceOrEnter(), {
+        labelInnerContent: help.newRoundDescriptionStringProperty,
+      }),
+    ]);
+    super([section], [new BasicActionsKeyboardHelpSection()]);
   }
 }

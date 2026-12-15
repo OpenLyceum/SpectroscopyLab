@@ -56,7 +56,16 @@
       "currentDetails": "Nivel {{level}}. Fórmula {{formula}}, {{count}} candidatos. Puntuación {{score}} de {{rounds}}. {{status}}",
       "irDescription": "Espectro de transmitancia infrarroja de la incógnita.",
       "nmrDescription": "Espectro de RMN de protón de la incógnita, con su integral.",
-      "carbonDescription": "Espectro de RMN de carbono 13 desacoplado de protón de la incógnita: una línea por cada tipo de carbono."
+      "carbonDescription": "Espectro de RMN de carbono 13 desacoplado de protón de la incógnita: una línea por cada tipo de carbono.",
+      "keyboardHelp": {
+        "heading": "Identificar la incógnita",
+        "changeSelection": "Cambiar nivel o núcleo",
+        "changeSelectionDescription": "Use las flechas en el grupo de nivel o de núcleo para cambiar la selección.",
+        "chooseCandidate": "Elegir una molécula",
+        "chooseCandidateDescription": "Pulse Espacio o Intro sobre una molécula para enviar su respuesta.",
+        "newRound": "Iniciar otra ronda",
+        "newRoundDescription": "Pulse Espacio o Intro en el botón de nueva incógnita para iniciar otra ronda."
+      }
     }
   },
   "preferences": {

@@ -56,7 +56,16 @@
       "currentDetails": "Level {{level}}. Formula {{formula}}, {{count}} candidates. Score {{score}} of {{rounds}}. {{status}}",
       "irDescription": "Infrared transmittance spectrum of the unknown.",
       "nmrDescription": "Proton NMR spectrum of the unknown, with its integral.",
-      "carbonDescription": "Proton-decoupled carbon-13 NMR spectrum of the unknown: one line per kind of carbon."
+      "carbonDescription": "Proton-decoupled carbon-13 NMR spectrum of the unknown: one line per kind of carbon.",
+      "keyboardHelp": {
+        "heading": "Identify the unknown",
+        "changeSelection": "Change level or nucleus",
+        "changeSelectionDescription": "Use the arrow keys in the level or nucleus group to change the selection.",
+        "chooseCandidate": "Choose a candidate",
+        "chooseCandidateDescription": "Press Space or Enter on a candidate to submit your guess.",
+        "newRound": "Start a new round",
+        "newRoundDescription": "Press Space or Enter on New unknown to start another round."
+      }
     }
   },
   "preferences": {

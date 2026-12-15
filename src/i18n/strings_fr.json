@@ -56,7 +56,16 @@
       "currentDetails": "Niveau {{level}}. Formule {{formula}}, {{count}} candidats. Score {{score}} sur {{rounds}}. {{status}}",
       "irDescription": "Spectre de transmittance infrarouge de l'inconnue.",
       "nmrDescription": "Spectre RMN du proton de l'inconnue, avec son intégrale.",
-      "carbonDescription": "Spectre RMN du carbone 13 découplé du proton de l’inconnue : une raie par type de carbone."
+      "carbonDescription": "Spectre RMN du carbone 13 découplé du proton de l’inconnue : une raie par type de carbone.",
+      "keyboardHelp": {
+        "heading": "Identifier la molécule",
+        "changeSelection": "Changer de niveau ou de noyau",
+        "changeSelectionDescription": "Utilisez les flèches dans le groupe des niveaux ou des noyaux pour changer la sélection.",
+        "chooseCandidate": "Choisir une molécule",
+        "chooseCandidateDescription": "Appuyez sur Espace ou Entrée sur une molécule pour proposer votre réponse.",
+        "newRound": "Commencer une autre manche",
+        "newRoundDescription": "Appuyez sur Espace ou Entrée sur le bouton de nouvelle inconnue pour commencer une autre manche."
+      }
     }
   },
   "preferences": {
