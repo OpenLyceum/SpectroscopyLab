@@ -95,10 +95,6 @@ computes IR intensities, so changing an isotope only changes masses. Never hand-
   from Biome in `biome.json`.
 - **`scripts/qm/`** is a dev-only Python pipeline with its own gitignored `.venv`; CI never runs it.
 
-### `package.json` overrides
-
-`three` is `~0.137.5` instead of the template's `~0.125.2`. This sim does not import `three`. `lodash` and `brace-expansion` match the template; the rationale is in SceneryStackTemplate `AGENTS.md`.
-
 ## Testing
 
 | Path | Purpose |
