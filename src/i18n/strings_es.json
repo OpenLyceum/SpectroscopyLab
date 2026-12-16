@@ -269,7 +269,6 @@
     "predictedColor": "Predicho",
     "measuredColor": "Observado",
     "colorHeading": "Color con luz blanca",
-    "orbitalHint": "Haz clic en un nivel para dibujar ese orbital en la molécula.",
     "quantitative": "Beer-Lambert (absorbancia absoluta)",
     "concentration": "c = {{value}} µmol/L",
     "concentrationName": "Concentración",
