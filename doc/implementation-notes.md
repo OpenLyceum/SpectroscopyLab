@@ -71,18 +71,25 @@ minimum, adds 1 ppm beyond its outer components and uses coarser ticks for wider
 
 ## Screens
 
-| Screen | Model | View highlights |
-|---|---|---|
-| Infrared | `InfraredModel`: chooser, isotope scheme, peaks (DerivedProperty over molecule + scheme), absorbance/transmittance curves; fine structure (temperature, lines, selected line by branch/J/isotopologue so it survives temperature changes) | Two charts toggled by the absorbance preference, two more for the fine structure; temperature slider replaces line width; line zoom inside the info panel |
-| NMR | `NMRModel`: nucleus, field, D₂O, TMS, integral, exact/first-order lines, ¹³C environments and spectrum type, zoom curves | ¹H and ¹³C charts (and zooms) swap with the nucleus; `SignalTableNode` takes row text, so one table serves both; option rows swap in one slot |
-| UV-Vis | `UVVisModel`: Hückel/box, selected orbital, prediction, colours; Beer–Lambert (ε, b, c as a fraction of a per-molecule maximum, stray-light readings, calibration curves) | `EnergyLevelDiagramNode` (click or arrow keys select the orbital drawn); visible strip in the chart; calibration panel below the results |
-| Unknowns | `UnknownsModel`: level, score, wrong guesses, NMR nucleus, `buildUnknown()` (¹H exact and ¹³C decoupled) | Candidate buttons with `MoleculeThumbnailNode`; ion-cluster bars; ¹H/¹³C radio above the NMR chart |
+| Screen | Directory | Model | View highlights |
+|---|---|---|---|
+| Infrared | `src/infrared/` | `InfraredModel`: chooser, isotope scheme, peaks (DerivedProperty over molecule + scheme), absorbance/transmittance curves; fine structure (temperature, lines, selected line by branch/J/isotopologue so it survives temperature changes) | Two charts toggled by the absorbance preference (`src/preferences/`, `?absorbance=true`), two more for the fine structure; temperature slider replaces line width; line zoom inside the info panel |
+| NMR | `src/nmr/` | `NMRModel`: nucleus, field, D₂O, TMS, integral, exact/first-order lines, ¹³C environments and spectrum type, zoom curves | ¹H and ¹³C charts (and zooms) swap with the nucleus; `SignalTableNode` takes row text, so one table serves both; option rows swap in one slot |
+| UV-Vis | `src/uv-vis/` | `UVVisModel`: Hückel/box, selected orbital, prediction, colours; Beer–Lambert (ε, b, c as a fraction of a per-molecule maximum, stray-light readings, calibration curves) | `EnergyLevelDiagramNode` (click or arrow keys select the orbital drawn); visible strip in the chart; calibration panel below the results |
+| Unknowns | `src/unknowns/` | `UnknownsModel`: level, score, wrong guesses, NMR nucleus, `buildUnknown()` (¹H exact and ¹³C decoupled) | Candidate buttons with `MoleculeThumbnailNode`; ion-cluster bars; ¹H/¹³C radio above the NMR chart |
 
 ## Accessibility
 
 Every focusable element has an accessible name. The viewer, the IR/NMR charts and the energy
 diagram announce what they select via `addAccessibleResponse`. Each screen summary's current
 details is a `DerivedProperty` over the model and the locale strings.
+
+Each screen registers a two-column `*KeyboardHelpContent`:
+- `UVVisKeyboardHelpContent` includes `SliderControlsKeyboardHelpSection` (for the concentration
+  and path-length sliders) alongside the viewer, energy-level, and basic-actions sections.
+- `UnknownsKeyboardHelpContent` provides dedicated keyboard-help rows for changing selection
+  (arrow keys), choosing a candidate, and starting a new round (Space/Enter) alongside
+  `BasicActionsKeyboardHelpSection`.
 
 ## Unknown round transitions and localization
 
@@ -101,3 +108,17 @@ IR spectrum calculations live in `src/common/model/infrared/InfraredSpectrum.ts`
 NMR shifts, spin systems, environments and sampled curves live in `src/common/model/nmr/`.
 Infrared, NMR and Unknowns import these shared domain modules; Unknowns does not import
 another screen's model or view. Screen models retain their own reactive state and lifecycle.
+
+## Testing
+
+Requires Node >= 26 (`engines.node` / `devEngines.runtime`).
+
+- **Unit & disposal (`npm test`):** Vitest suites across `tests/common/`, `tests/infrared/`,
+  `tests/nmr/`, `tests/uv-vis/`, `tests/unknowns/`, and `tests/memory-leak.test.ts` (using
+  `tests/helpers/memoryLeak.ts`).
+- **Architecture & lint plugins:** `npm run test:architecture` (`tests/architecture.node-test.ts`,
+  `tests/biome-plugins.node-test.ts`) and `npm run check:architecture`.
+- **Browser regressions:** `npm run test:browser` (`tests/browser/review-regressions.spec.ts`).
+- **Soak & fuzz:** `npm run test:soak` (`tests/soak/headless.soak.ts`,
+  `tests/soak/browser.spec.ts`) and `npm run test:fuzz` / `test:fuzz:quick` / `test:fuzz:long`
+  (`tests/fuzz/fuzz.spec.ts`).
