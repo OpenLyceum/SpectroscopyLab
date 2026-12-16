@@ -94,6 +94,7 @@ computes IR intensities, so changing an isotope only changes masses. Never hand-
 - **`src/common/model/library/data/` and `scripts/qm/structures/`** are generated data, excluded
   from Biome in `biome.json`.
 - **`scripts/qm/`** is a dev-only Python pipeline with its own gitignored `.venv`; CI never runs it.
+- `skill:keyboard-help-sections`: `UnknownsScreen` has no `ComboBox`; it only imports non-combo helpers (`label`, `pushButton`, `radioGroup`) from the shared `common/view/ControlFactory.ts`, which also defines `comboBox` for the other three screens.
 
 ### `package.json` overrides
 

@@ -2,12 +2,13 @@
  * NMRKeyboardHelpContent.ts
  *
  * Keyboard Shortcuts dialog for the NMR screen: the molecule viewer and spectrum on the left,
- * the stock basic-actions and slider sections on the right. Wired via the Screen's
+ * the stock combo-box, slider and basic-actions sections on the right. Wired via the Screen's
  * createKeyboardHelpNode.
  */
 
 import {
   BasicActionsKeyboardHelpSection,
+  ComboBoxKeyboardHelpSection,
   SliderControlsKeyboardHelpSection,
   TwoColumnKeyboardHelpContent,
 } from "scenerystack/scenery-phet";
@@ -20,7 +21,11 @@ export class NMRKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
   public constructor() {
     super(
       [createViewerKeyboardHelpSection(), createSpectrumKeyboardHelpSection()],
-      [new BasicActionsKeyboardHelpSection(), new SliderControlsKeyboardHelpSection()],
+      [
+        new ComboBoxKeyboardHelpSection(),
+        new SliderControlsKeyboardHelpSection(),
+        new BasicActionsKeyboardHelpSection(),
+      ],
     );
   }
 }
