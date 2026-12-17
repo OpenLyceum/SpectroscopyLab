@@ -87,6 +87,12 @@ computes IR intensities, so changing an isotope only changes masses. Never hand-
 
 ## Compliance carve-outs
 
+None. This sim follows the template, the compliance audit and the skill probes without approved deviations.
+
+## Design decisions
+
+Deliberate departures from fleet conventions, kept here to explain them. No Baton check reads this section; exemptions a check needs stay under Compliance carve-outs.
+
 - **Data colours outside `SpectroscopyLabColors.ts`.** Atom colours are CPK data
   (`common/model/AtomStyle.ts`, Jmol's table in `structure/Elements.ts`), as in MolScope.
   UV-Vis solution fills in `UVVisScreenView.ts` also build `new Color(r, g, b)` from model-predicted
