@@ -389,7 +389,7 @@ export class InfraredScreenView extends ScreenView {
       right: transmittanceChart.right,
       top: viewer.top + CHART_HEIGHT + INFRARED_SCREEN_VIEW_SETTINGS.INFO_PANEL_TOP_OFFSET,
     });
-    const moleculeNames = StringManager.getInstance().getMoleculeNames();
+    const moleculeNames = StringManager.getInstance().getMoleculeStrings();
     const infoMultilink = Multilink.multilinkAny(
       [
         model.selectedPeakProperty,

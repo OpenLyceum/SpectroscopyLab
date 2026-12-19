@@ -17,7 +17,7 @@ export class InfraredScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: InfraredModel) {
     const stringManager = StringManager.getInstance();
     const a11y = stringManager.getInfraredA11yStrings();
-    const names = stringManager.getMoleculeNames();
+    const names = stringManager.getMoleculeStrings();
 
     // ScreenSummaryContent lives as long as its ScreenView (the whole sim), so this is never disposed.
     const currentDetailsProperty = DerivedProperty.deriveAny(

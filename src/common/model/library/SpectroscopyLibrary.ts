@@ -126,7 +126,21 @@ export async function loadMolecule(id: string): Promise<Molecule> {
   return molecule;
 }
 
-/** String key for a molecule's display name: the id camel-cased ("ethyl-acetate" → "ethylAcetate", "1-4-dioxane" → "14Dioxane"). */
+/**
+ * Explicit id → string-key map for the ids that start with a digit (JSON keys must be valid
+ * JS identifiers, so the locale files spell the leading locants out).
+ */
+const NAME_KEY_OVERRIDES: Readonly<Record<string, string>> = {
+  "1-propanol": "onePropanol",
+  "2-propanol": "twoPropanol",
+  "1-4-dioxane": "oneFourDioxane",
+  "2-butanone": "twoButanone",
+  "1-3-butadiene": "oneThreeButadiene",
+  "1-3-5-hexatriene": "oneThreeFiveHexatriene",
+  "1-3-5-7-octatetraene": "oneThreeFiveSevenOctatetraene",
+};
+
+/** String key for a molecule's display name: the id camel-cased ("ethyl-acetate" → "ethylAcetate"), or its explicit override ("1-4-dioxane" → "oneFourDioxane"). */
 export function nameKey(id: string): string {
-  return id.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
+  return NAME_KEY_OVERRIDES[id] ?? id.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
 }

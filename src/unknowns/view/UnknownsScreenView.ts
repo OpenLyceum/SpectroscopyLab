@@ -64,7 +64,7 @@ export class UnknownsScreenView extends ScreenView {
     const a11y = StringManager.getInstance().getUnknownsA11yStrings();
     const irStrings = StringManager.getInstance().getInfraredStrings();
     const nmrStrings = StringManager.getInstance().getNMRStrings();
-    const moleculeNames = StringManager.getInstance().getMoleculeNames();
+    const moleculeNames = StringManager.getInstance().getMoleculeStrings();
 
     // ── Candidates ──────────────────────────────────────────────────────────────
     const question = new Text(strings.questionStringProperty, {

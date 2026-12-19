@@ -34,7 +34,7 @@ export class UnknownsScreenSummaryContent extends ScreenSummaryContent {
         strings.loadErrorStringProperty,
         strings.correctStringProperty,
         strings.incorrectStringProperty,
-        ...Object.values(StringManager.getInstance().getMoleculeNames()),
+        ...Object.values(StringManager.getInstance().getMoleculeStrings()),
       ],
       () => {
         const unknown = model.unknownProperty.value;
