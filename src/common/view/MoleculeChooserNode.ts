@@ -21,8 +21,8 @@ export class MoleculeChooserNode extends VBox {
   public constructor(chooser: MoleculeChooser, listParent: Node, width: number) {
     const stringManager = StringManager.getInstance();
     const controls = stringManager.getControlStrings();
-    const familyNames = stringManager.getFamilyNames();
-    const moleculeNames = stringManager.getMoleculeNames();
+    const familyNames = stringManager.getFamilyStrings();
+    const moleculeNames = stringManager.getMoleculeStrings();
     const comboWidth = width - LABEL_WIDTH - 10;
 
     const familyCombo = comboBox(

@@ -111,12 +111,12 @@ export class StringManager {
   }
 
   /** Display names of the library molecules, keyed by {@link nameKey} of the id. */
-  public getMoleculeNames() {
+  public getMoleculeStrings() {
     return stringProperties.molecules;
   }
 
   /** Display names of the molecule families. */
-  public getFamilyNames() {
+  public getFamilyStrings() {
     return stringProperties.families;
   }
 
@@ -153,6 +153,11 @@ export class StringManager {
   /** Visible text of the Infrared screen. */
   public getInfraredStrings() {
     return stringProperties.infrared;
+  }
+
+  /** Accessibility strings for every screen, one group per screen key. */
+  public getA11yStrings() {
+    return stringProperties.a11y;
   }
 
   /**

@@ -6,72 +6,6 @@
     "uvVis": "UV-Vis",
     "unknowns": "Unknowns"
   },
-  "a11y": {
-    "infrared": {
-      "screenSummary": {
-        "playArea": "The play area shows a molecule in 3D and its infrared transmittance spectrum. Each dip is a normal mode of vibration.",
-        "controlArea": "The control area chooses the molecule, substitutes isotopes, sets the line width and toggles the normal-mode sticks and functional-group regions. For hydrogen chloride it also shows the rotational fine structure of the gas, with a temperature slider.",
-        "interactionHint": "Focus the spectrum and use the arrow keys to step through the peaks; the molecule vibrates in the selected mode."
-      },
-      "currentDetails": "{{molecule}}: {{count}} normal modes. {{selection}}",
-      "noSelection": "No peak is selected.",
-      "peak": "{{mode}} at {{wavenumber}} wavenumbers, {{intensity}} kilometres per mole.",
-      "spectrum": "Infrared spectrum",
-      "spectrumHelp": "Click a dip, or use the arrow keys, to select a vibration.",
-      "fineSpectrum": "High-resolution rotation–vibration spectrum"
-    },
-    "nmr": {
-      "screenSummary": {
-        "playArea": "The play area shows a molecule in 3D with its hydrogens lettered (or carbons numbered) by environment, its proton or carbon-13 NMR spectrum, a zoom on one signal, and a table of signals.",
-        "controlArea": "The control area chooses the molecule, the observed nucleus and the spectrometer frequency. For protons it toggles a D₂O shake, the TMS reference, the integral and the exact second-order simulation; for carbon it chooses a decoupled, DEPT or coupled spectrum.",
-        "interactionHint": "Focus the spectrum and use the arrow keys to step through the signals, or activate a row in the signal list. The matching hydrogens are ringed."
-      },
-      "currentDetails": "{{molecule}}: {{count}} signals at {{field}} megahertz. {{selection}}",
-      "noSelection": "No signal is selected.",
-      "signal": "Signal {{label}}: {{count}} protons at {{shift}} ppm, {{multiplicity}}.",
-      "spectrum": "Proton NMR spectrum",
-      "spectrumHelp": "Click a peak, or use the arrow keys, to select a signal.",
-      "carbonSignal": "Carbon {{label}}: {{count}} × {{type}} at {{shift}} ppm.",
-      "carbonSpectrum": "Carbon-13 NMR spectrum"
-    },
-    "uvVis": {
-      "screenSummary": {
-        "playArea": "The play area shows a conjugated molecule with one π orbital drawn as red and blue lobes, its π energy levels filled with electrons, and the predicted and measured absorption bands with the colour each would give.",
-        "controlArea": "The control area chooses the molecule and the model, Hückel or particle in a box, and turns on the Beer–Lambert mode with concentration and path-length sliders.",
-        "interactionHint": "Compare the predicted and measured wavelengths along a family, for example the cyanine dyes with each model."
-      },
-      "currentDetails": "{{molecule}}, {{model}} model: predicted {{predicted}} nanometres, measured {{measured}} nanometres.",
-      "noPrediction": "no prediction",
-      "orbital": "Orbital {{number}} of {{count}}, {{occupancy}} electrons{{role}}.",
-      "levels": "π energy levels",
-      "levelsHelp": "Use the arrow keys to choose the orbital drawn on the molecule.",
-      "quantitativeDetails": "At {{concentration}} micromoles per litre in a {{pathLength}} centimetre cell, the spectrometer reads absorbance {{absorbance}} at the maximum."
-    },
-    "unknowns": {
-      "screenSummary": {
-        "playArea": "The play area shows the infrared and proton or carbon-13 NMR spectra of an unknown molecule, its formula, degree of unsaturation and molecular ion, and buttons for the candidate isomers.",
-        "controlArea": "The control area chooses the level, starts a new unknown, and switches the NMR spectrum between proton and carbon-13.",
-        "interactionHint": "Read the spectra, then press the button of the molecule you think it is."
-      },
-      "currentDetails": "Level {{level}}. Formula {{formula}}, {{count}} candidates. Score {{score}} of {{rounds}}. {{status}}",
-      "irDescription": "Infrared transmittance spectrum of the unknown.",
-      "nmrDescription": "Proton NMR spectrum of the unknown, with its integral.",
-      "carbonDescription": "Proton-decoupled carbon-13 NMR spectrum of the unknown: one line per kind of carbon.",
-      "keyboardHelp": {
-        "heading": "Identify the unknown",
-        "changeSelection": "Change level or nucleus",
-        "changeSelectionDescription": "Use the arrow keys in the level or nucleus group to change the selection.",
-        "chooseCandidate": "Choose a candidate",
-        "chooseCandidateDescription": "Press Space or Enter on a candidate to submit your guess.",
-        "newRound": "Start a new round",
-        "newRoundDescription": "Press Space or Enter on New unknown to start another round."
-      }
-    }
-  },
-  "preferences": {
-    "title": "Simulation",
-    "absorbance": "Plot infrared spectra as absorbance"
-  },
   "molecules": {
     "water": "water",
     "carbonDioxide": "carbon dioxide",
@@ -81,16 +15,16 @@
     "formaldehyde": "formaldehyde",
     "ethanol": "ethanol",
     "dimethylEther": "dimethyl ether",
-    "1Propanol": "1-propanol",
-    "2Propanol": "2-propanol",
+    "onePropanol": "1-propanol",
+    "twoPropanol": "2-propanol",
     "ethylMethylEther": "ethyl methyl ether",
     "allylAlcohol": "allyl alcohol",
     "methylVinylEther": "methyl vinyl ether",
-    "14Dioxane": "1,4-dioxane",
+    "oneFourDioxane": "1,4-dioxane",
     "acetaldehyde": "acetaldehyde",
     "acetone": "acetone",
     "propanal": "propanal",
-    "2Butanone": "2-butanone",
+    "twoButanone": "2-butanone",
     "aceticAcid": "acetic acid",
     "butanoicAcid": "butanoic acid",
     "ethylAcetate": "ethyl acetate",
@@ -108,9 +42,9 @@
     "mXylene": "m-xylene",
     "pXylene": "p-xylene",
     "ethene": "ethene (ethylene)",
-    "13Butadiene": "1,3-butadiene",
-    "135Hexatriene": "1,3,5-hexatriene",
-    "1357Octatetraene": "1,3,5,7-octatetraene",
+    "oneThreeButadiene": "1,3-butadiene",
+    "oneThreeFiveHexatriene": "1,3,5-hexatriene",
+    "oneThreeFiveSevenOctatetraene": "1,3,5,7-octatetraene",
     "betaCarotene": "β-carotene",
     "naphthalene": "naphthalene",
     "anthracene": "anthracene",
@@ -300,5 +234,71 @@
     "loading": "Loading the next unknown…",
     "loadError": "The spectra could not be loaded.",
     "carbonTitle": "¹³C NMR (¹H-decoupled), 75 MHz"
+  },
+  "a11y": {
+    "infrared": {
+      "screenSummary": {
+        "playArea": "The play area shows a molecule in 3D and its infrared transmittance spectrum. Each dip is a normal mode of vibration.",
+        "controlArea": "The control area chooses the molecule, substitutes isotopes, sets the line width and toggles the normal-mode sticks and functional-group regions. For hydrogen chloride it also shows the rotational fine structure of the gas, with a temperature slider.",
+        "interactionHint": "Focus the spectrum and use the arrow keys to step through the peaks; the molecule vibrates in the selected mode."
+      },
+      "currentDetails": "{{molecule}}: {{count}} normal modes. {{selection}}",
+      "noSelection": "No peak is selected.",
+      "peak": "{{mode}} at {{wavenumber}} wavenumbers, {{intensity}} kilometres per mole.",
+      "spectrum": "Infrared spectrum",
+      "spectrumHelp": "Click a dip, or use the arrow keys, to select a vibration.",
+      "fineSpectrum": "High-resolution rotation–vibration spectrum"
+    },
+    "nmr": {
+      "screenSummary": {
+        "playArea": "The play area shows a molecule in 3D with its hydrogens lettered (or carbons numbered) by environment, its proton or carbon-13 NMR spectrum, a zoom on one signal, and a table of signals.",
+        "controlArea": "The control area chooses the molecule, the observed nucleus and the spectrometer frequency. For protons it toggles a D₂O shake, the TMS reference, the integral and the exact second-order simulation; for carbon it chooses a decoupled, DEPT or coupled spectrum.",
+        "interactionHint": "Focus the spectrum and use the arrow keys to step through the signals, or activate a row in the signal list. The matching hydrogens are ringed."
+      },
+      "currentDetails": "{{molecule}}: {{count}} signals at {{field}} megahertz. {{selection}}",
+      "noSelection": "No signal is selected.",
+      "signal": "Signal {{label}}: {{count}} protons at {{shift}} ppm, {{multiplicity}}.",
+      "spectrum": "Proton NMR spectrum",
+      "spectrumHelp": "Click a peak, or use the arrow keys, to select a signal.",
+      "carbonSignal": "Carbon {{label}}: {{count}} × {{type}} at {{shift}} ppm.",
+      "carbonSpectrum": "Carbon-13 NMR spectrum"
+    },
+    "uvVis": {
+      "screenSummary": {
+        "playArea": "The play area shows a conjugated molecule with one π orbital drawn as red and blue lobes, its π energy levels filled with electrons, and the predicted and measured absorption bands with the colour each would give.",
+        "controlArea": "The control area chooses the molecule and the model, Hückel or particle in a box, and turns on the Beer–Lambert mode with concentration and path-length sliders.",
+        "interactionHint": "Compare the predicted and measured wavelengths along a family, for example the cyanine dyes with each model."
+      },
+      "currentDetails": "{{molecule}}, {{model}} model: predicted {{predicted}} nanometres, measured {{measured}} nanometres.",
+      "noPrediction": "no prediction",
+      "orbital": "Orbital {{number}} of {{count}}, {{occupancy}} electrons{{role}}.",
+      "levels": "π energy levels",
+      "levelsHelp": "Use the arrow keys to choose the orbital drawn on the molecule.",
+      "quantitativeDetails": "At {{concentration}} micromoles per litre in a {{pathLength}} centimetre cell, the spectrometer reads absorbance {{absorbance}} at the maximum."
+    },
+    "unknowns": {
+      "screenSummary": {
+        "playArea": "The play area shows the infrared and proton or carbon-13 NMR spectra of an unknown molecule, its formula, degree of unsaturation and molecular ion, and buttons for the candidate isomers.",
+        "controlArea": "The control area chooses the level, starts a new unknown, and switches the NMR spectrum between proton and carbon-13.",
+        "interactionHint": "Read the spectra, then press the button of the molecule you think it is."
+      },
+      "currentDetails": "Level {{level}}. Formula {{formula}}, {{count}} candidates. Score {{score}} of {{rounds}}. {{status}}",
+      "irDescription": "Infrared transmittance spectrum of the unknown.",
+      "nmrDescription": "Proton NMR spectrum of the unknown, with its integral.",
+      "carbonDescription": "Proton-decoupled carbon-13 NMR spectrum of the unknown: one line per kind of carbon.",
+      "keyboardHelp": {
+        "heading": "Identify the unknown",
+        "changeSelection": "Change level or nucleus",
+        "changeSelectionDescription": "Use the arrow keys in the level or nucleus group to change the selection.",
+        "chooseCandidate": "Choose a candidate",
+        "chooseCandidateDescription": "Press Space or Enter on a candidate to submit your guess.",
+        "newRound": "Start a new round",
+        "newRoundDescription": "Press Space or Enter on New unknown to start another round."
+      }
+    }
+  },
+  "preferences": {
+    "title": "Simulation",
+    "absorbance": "Plot infrared spectra as absorbance"
   }
 }

@@ -6,72 +6,6 @@
     "uvVis": "UV-Vis",
     "unknowns": "Incógnitas"
   },
-  "a11y": {
-    "infrared": {
-      "screenSummary": {
-        "playArea": "El área de juego muestra una molécula en 3D y su espectro de transmitancia infrarroja. Cada mínimo es un modo normal de vibración.",
-        "controlArea": "El área de control elige la molécula, sustituye isótopos, ajusta el ancho de línea y muestra las barras de los modos normales y las regiones de grupos funcionales. Para el cloruro de hidrógeno también muestra la estructura fina rotacional del gas, con un control de temperatura.",
-        "interactionHint": "Enfoca el espectro y usa las flechas para recorrer los picos; la molécula vibra en el modo seleccionado."
-      },
-      "currentDetails": "{{molecule}}: {{count}} modos normales. {{selection}}",
-      "noSelection": "No hay ningún pico seleccionado.",
-      "peak": "{{mode}} a {{wavenumber}} números de onda, {{intensity}} kilómetros por mol.",
-      "spectrum": "Espectro infrarrojo",
-      "spectrumHelp": "Haz clic en un mínimo o usa las flechas para elegir una vibración.",
-      "fineSpectrum": "Espectro de rotación-vibración de alta resolución"
-    },
-    "nmr": {
-      "screenSummary": {
-        "playArea": "El área de juego muestra una molécula en 3D con sus hidrógenos rotulados con letras (o sus carbonos numerados) según su entorno, su espectro de RMN de protón o de carbono 13, una ampliación de una señal y una tabla de señales.",
-        "controlArea": "El área de control elige la molécula, el núcleo observado y la frecuencia del espectrómetro. Para protones activa el intercambio con D₂O, la referencia TMS, la integral y la simulación exacta de segundo orden; para carbono elige un espectro desacoplado, DEPT o acoplado.",
-        "interactionHint": "Enfoca el espectro y usa las flechas para recorrer las señales, o activa una fila de la lista de señales. Los hidrógenos correspondientes se rodean."
-      },
-      "currentDetails": "{{molecule}}: {{count}} señales a {{field}} megahercios. {{selection}}",
-      "noSelection": "No hay ninguna señal seleccionada.",
-      "signal": "Señal {{label}}: {{count}} protones a {{shift}} ppm, {{multiplicity}}.",
-      "spectrum": "Espectro de RMN de protón",
-      "spectrumHelp": "Haz clic en un pico o usa las flechas para elegir una señal.",
-      "carbonSignal": "Carbono {{label}}: {{count}} × {{type}} a {{shift}} ppm.",
-      "carbonSpectrum": "Espectro de RMN de carbono 13"
-    },
-    "uvVis": {
-      "screenSummary": {
-        "playArea": "El área de juego muestra una molécula conjugada con un orbital π dibujado en lóbulos rojos y azules, sus niveles de energía π llenos de electrones, y las bandas de absorción predicha y medida con el color de cada una.",
-        "controlArea": "El área de control elige la molécula y el modelo, Hückel o partícula en una caja, y activa el modo Beer-Lambert con controles de concentración y de longitud del camino óptico.",
-        "interactionHint": "Compara las longitudes de onda predichas y medidas en una familia, por ejemplo las cianinas con cada modelo."
-      },
-      "currentDetails": "{{molecule}}, modelo {{model}}: {{predicted}} nanómetros predichos, {{measured}} nanómetros medidos.",
-      "noPrediction": "sin predicción",
-      "orbital": "Orbital {{number}} de {{count}}, {{occupancy}} electrones{{role}}.",
-      "levels": "Niveles de energía π",
-      "levelsHelp": "Usa las flechas para elegir el orbital dibujado en la molécula.",
-      "quantitativeDetails": "A {{concentration}} micromoles por litro en una celda de {{pathLength}} centímetros, el espectrómetro lee una absorbancia de {{absorbance}} en el máximo."
-    },
-    "unknowns": {
-      "screenSummary": {
-        "playArea": "El área de juego muestra los espectros infrarrojo y de RMN de protón o de carbono 13 de una molécula desconocida, su fórmula, su grado de insaturación y su ion molecular, y botones para los isómeros candidatos.",
-        "controlArea": "El área de control elige el nivel, inicia una nueva incógnita y cambia el espectro de RMN entre protón y carbono 13.",
-        "interactionHint": "Lee los espectros y luego pulsa el botón de la molécula que creas que es."
-      },
-      "currentDetails": "Nivel {{level}}. Fórmula {{formula}}, {{count}} candidatos. Puntuación {{score}} de {{rounds}}. {{status}}",
-      "irDescription": "Espectro de transmitancia infrarroja de la incógnita.",
-      "nmrDescription": "Espectro de RMN de protón de la incógnita, con su integral.",
-      "carbonDescription": "Espectro de RMN de carbono 13 desacoplado de protón de la incógnita: una línea por cada tipo de carbono.",
-      "keyboardHelp": {
-        "heading": "Identificar la incógnita",
-        "changeSelection": "Cambiar nivel o núcleo",
-        "changeSelectionDescription": "Use las flechas en el grupo de nivel o de núcleo para cambiar la selección.",
-        "chooseCandidate": "Elegir una molécula",
-        "chooseCandidateDescription": "Pulse Espacio o Intro sobre una molécula para enviar su respuesta.",
-        "newRound": "Iniciar otra ronda",
-        "newRoundDescription": "Pulse Espacio o Intro en el botón de nueva incógnita para iniciar otra ronda."
-      }
-    }
-  },
-  "preferences": {
-    "title": "Simulación",
-    "absorbance": "Representar los espectros infrarrojos como absorbancia"
-  },
   "molecules": {
     "water": "agua",
     "carbonDioxide": "dióxido de carbono",
@@ -81,16 +15,16 @@
     "formaldehyde": "formaldehído",
     "ethanol": "etanol",
     "dimethylEther": "éter dimetílico",
-    "1Propanol": "1-propanol",
-    "2Propanol": "2-propanol",
+    "onePropanol": "1-propanol",
+    "twoPropanol": "2-propanol",
     "ethylMethylEther": "metoxietano",
     "allylAlcohol": "alcohol alílico",
     "methylVinylEther": "éter metilvinílico",
-    "14Dioxane": "1,4-dioxano",
+    "oneFourDioxane": "1,4-dioxano",
     "acetaldehyde": "acetaldehído",
     "acetone": "acetona",
     "propanal": "propanal",
-    "2Butanone": "2-butanona",
+    "twoButanone": "2-butanona",
     "aceticAcid": "ácido acético",
     "butanoicAcid": "ácido butanoico",
     "ethylAcetate": "acetato de etilo",
@@ -108,9 +42,9 @@
     "mXylene": "m-xileno",
     "pXylene": "p-xileno",
     "ethene": "eteno (etileno)",
-    "13Butadiene": "1,3-butadieno",
-    "135Hexatriene": "1,3,5-hexatrieno",
-    "1357Octatetraene": "1,3,5,7-octatetraeno",
+    "oneThreeButadiene": "1,3-butadieno",
+    "oneThreeFiveHexatriene": "1,3,5-hexatrieno",
+    "oneThreeFiveSevenOctatetraene": "1,3,5,7-octatetraeno",
     "betaCarotene": "β-caroteno",
     "naphthalene": "naftaleno",
     "anthracene": "antraceno",
@@ -300,5 +234,71 @@
     "loading": "Cargando la siguiente incógnita…",
     "loadError": "No se han podido cargar los espectros.",
     "carbonTitle": "RMN de ¹³C (desacoplada de ¹H), 75 MHz"
+  },
+  "a11y": {
+    "infrared": {
+      "screenSummary": {
+        "playArea": "El área de juego muestra una molécula en 3D y su espectro de transmitancia infrarroja. Cada mínimo es un modo normal de vibración.",
+        "controlArea": "El área de control elige la molécula, sustituye isótopos, ajusta el ancho de línea y muestra las barras de los modos normales y las regiones de grupos funcionales. Para el cloruro de hidrógeno también muestra la estructura fina rotacional del gas, con un control de temperatura.",
+        "interactionHint": "Enfoca el espectro y usa las flechas para recorrer los picos; la molécula vibra en el modo seleccionado."
+      },
+      "currentDetails": "{{molecule}}: {{count}} modos normales. {{selection}}",
+      "noSelection": "No hay ningún pico seleccionado.",
+      "peak": "{{mode}} a {{wavenumber}} números de onda, {{intensity}} kilómetros por mol.",
+      "spectrum": "Espectro infrarrojo",
+      "spectrumHelp": "Haz clic en un mínimo o usa las flechas para elegir una vibración.",
+      "fineSpectrum": "Espectro de rotación-vibración de alta resolución"
+    },
+    "nmr": {
+      "screenSummary": {
+        "playArea": "El área de juego muestra una molécula en 3D con sus hidrógenos rotulados con letras (o sus carbonos numerados) según su entorno, su espectro de RMN de protón o de carbono 13, una ampliación de una señal y una tabla de señales.",
+        "controlArea": "El área de control elige la molécula, el núcleo observado y la frecuencia del espectrómetro. Para protones activa el intercambio con D₂O, la referencia TMS, la integral y la simulación exacta de segundo orden; para carbono elige un espectro desacoplado, DEPT o acoplado.",
+        "interactionHint": "Enfoca el espectro y usa las flechas para recorrer las señales, o activa una fila de la lista de señales. Los hidrógenos correspondientes se rodean."
+      },
+      "currentDetails": "{{molecule}}: {{count}} señales a {{field}} megahercios. {{selection}}",
+      "noSelection": "No hay ninguna señal seleccionada.",
+      "signal": "Señal {{label}}: {{count}} protones a {{shift}} ppm, {{multiplicity}}.",
+      "spectrum": "Espectro de RMN de protón",
+      "spectrumHelp": "Haz clic en un pico o usa las flechas para elegir una señal.",
+      "carbonSignal": "Carbono {{label}}: {{count}} × {{type}} a {{shift}} ppm.",
+      "carbonSpectrum": "Espectro de RMN de carbono 13"
+    },
+    "uvVis": {
+      "screenSummary": {
+        "playArea": "El área de juego muestra una molécula conjugada con un orbital π dibujado en lóbulos rojos y azules, sus niveles de energía π llenos de electrones, y las bandas de absorción predicha y medida con el color de cada una.",
+        "controlArea": "El área de control elige la molécula y el modelo, Hückel o partícula en una caja, y activa el modo Beer-Lambert con controles de concentración y de longitud del camino óptico.",
+        "interactionHint": "Compara las longitudes de onda predichas y medidas en una familia, por ejemplo las cianinas con cada modelo."
+      },
+      "currentDetails": "{{molecule}}, modelo {{model}}: {{predicted}} nanómetros predichos, {{measured}} nanómetros medidos.",
+      "noPrediction": "sin predicción",
+      "orbital": "Orbital {{number}} de {{count}}, {{occupancy}} electrones{{role}}.",
+      "levels": "Niveles de energía π",
+      "levelsHelp": "Usa las flechas para elegir el orbital dibujado en la molécula.",
+      "quantitativeDetails": "A {{concentration}} micromoles por litro en una celda de {{pathLength}} centímetros, el espectrómetro lee una absorbancia de {{absorbance}} en el máximo."
+    },
+    "unknowns": {
+      "screenSummary": {
+        "playArea": "El área de juego muestra los espectros infrarrojo y de RMN de protón o de carbono 13 de una molécula desconocida, su fórmula, su grado de insaturación y su ion molecular, y botones para los isómeros candidatos.",
+        "controlArea": "El área de control elige el nivel, inicia una nueva incógnita y cambia el espectro de RMN entre protón y carbono 13.",
+        "interactionHint": "Lee los espectros y luego pulsa el botón de la molécula que creas que es."
+      },
+      "currentDetails": "Nivel {{level}}. Fórmula {{formula}}, {{count}} candidatos. Puntuación {{score}} de {{rounds}}. {{status}}",
+      "irDescription": "Espectro de transmitancia infrarroja de la incógnita.",
+      "nmrDescription": "Espectro de RMN de protón de la incógnita, con su integral.",
+      "carbonDescription": "Espectro de RMN de carbono 13 desacoplado de protón de la incógnita: una línea por cada tipo de carbono.",
+      "keyboardHelp": {
+        "heading": "Identificar la incógnita",
+        "changeSelection": "Cambiar nivel o núcleo",
+        "changeSelectionDescription": "Use las flechas en el grupo de nivel o de núcleo para cambiar la selección.",
+        "chooseCandidate": "Elegir una molécula",
+        "chooseCandidateDescription": "Pulse Espacio o Intro sobre una molécula para enviar su respuesta.",
+        "newRound": "Iniciar otra ronda",
+        "newRoundDescription": "Pulse Espacio o Intro en el botón de nueva incógnita para iniciar otra ronda."
+      }
+    }
+  },
+  "preferences": {
+    "title": "Simulación",
+    "absorbance": "Representar los espectros infrarrojos como absorbancia"
   }
 }

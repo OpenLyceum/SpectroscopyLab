@@ -6,72 +6,6 @@
     "uvVis": "UV-visible",
     "unknowns": "Inconnues"
   },
-  "a11y": {
-    "infrared": {
-      "screenSummary": {
-        "playArea": "La zone de jeu montre une molécule en 3D et son spectre de transmittance infrarouge. Chaque creux est un mode normal de vibration.",
-        "controlArea": "La zone de commande choisit la molécule, substitue des isotopes, règle la largeur des raies et affiche les bâtonnets des modes normaux et les régions des groupes fonctionnels. Pour le chlorure d’hydrogène, elle affiche aussi la structure fine rotationnelle du gaz, avec un curseur de température.",
-        "interactionHint": "Placez le focus sur le spectre et utilisez les flèches pour parcourir les pics ; la molécule vibre selon le mode choisi."
-      },
-      "currentDetails": "{{molecule}} : {{count}} modes normaux. {{selection}}",
-      "noSelection": "Aucun pic n'est sélectionné.",
-      "peak": "{{mode}} à {{wavenumber}} nombres d'onde, {{intensity}} kilomètres par mole.",
-      "spectrum": "Spectre infrarouge",
-      "spectrumHelp": "Cliquez sur un creux, ou utilisez les flèches, pour choisir une vibration.",
-      "fineSpectrum": "Spectre de rotation-vibration à haute résolution"
-    },
-    "nmr": {
-      "screenSummary": {
-        "playArea": "La zone de jeu montre une molécule en 3D dont les hydrogènes sont désignés par une lettre (ou les carbones par un numéro) selon leur environnement, son spectre RMN du proton ou du carbone 13, un agrandissement d’un signal et la table des signaux.",
-        "controlArea": "La zone de commande choisit la molécule, le noyau observé et la fréquence du spectromètre. Pour le proton, elle active l’échange au D₂O, la référence TMS, l’intégrale et la simulation exacte au second ordre ; pour le carbone, elle choisit un spectre découplé, DEPT ou couplé.",
-        "interactionHint": "Placez le focus sur le spectre et utilisez les flèches pour parcourir les signaux, ou activez une ligne de la liste des signaux. Les hydrogènes correspondants sont entourés."
-      },
-      "currentDetails": "{{molecule}} : {{count}} signaux à {{field}} mégahertz. {{selection}}",
-      "noSelection": "Aucun signal n'est sélectionné.",
-      "signal": "Signal {{label}} : {{count}} protons à {{shift}} ppm, {{multiplicity}}.",
-      "spectrum": "Spectre RMN du proton",
-      "spectrumHelp": "Cliquez sur un pic, ou utilisez les flèches, pour choisir un signal.",
-      "carbonSignal": "Carbone {{label}} : {{count}} × {{type}} à {{shift}} ppm.",
-      "carbonSpectrum": "Spectre RMN du carbone 13"
-    },
-    "uvVis": {
-      "screenSummary": {
-        "playArea": "La zone de jeu montre une molécule conjuguée avec une orbitale π dessinée en lobes rouges et bleus, ses niveaux d'énergie π remplis d'électrons, et les bandes d'absorption prévue et mesurée avec la couleur correspondante.",
-        "controlArea": "La zone de commande choisit la molécule et le modèle, Hückel ou particule dans une boîte, et active le mode Beer-Lambert avec des curseurs de concentration et de longueur du trajet optique.",
-        "interactionHint": "Comparez les longueurs d'onde prévues et mesurées dans une famille, par exemple les cyanines avec chaque modèle."
-      },
-      "currentDetails": "{{molecule}}, modèle {{model}} : {{predicted}} nanomètres prévus, {{measured}} nanomètres mesurés.",
-      "noPrediction": "pas de prévision",
-      "orbital": "Orbitale {{number}} sur {{count}}, {{occupancy}} électrons{{role}}.",
-      "levels": "Niveaux d'énergie π",
-      "levelsHelp": "Utilisez les flèches pour choisir l'orbitale dessinée sur la molécule.",
-      "quantitativeDetails": "À {{concentration}} micromoles par litre dans une cuve de {{pathLength}} centimètre, le spectromètre lit une absorbance de {{absorbance}} au maximum."
-    },
-    "unknowns": {
-      "screenSummary": {
-        "playArea": "La zone de jeu montre les spectres infrarouge et RMN du proton ou du carbone 13 d’une molécule inconnue, sa formule, son degré d’insaturation et son ion moléculaire, ainsi que des boutons pour les isomères candidats.",
-        "controlArea": "La zone de commande choisit le niveau, lance une nouvelle inconnue et fait passer le spectre RMN du proton au carbone 13.",
-        "interactionHint": "Lisez les spectres, puis appuyez sur le bouton de la molécule que vous pensez être la bonne."
-      },
-      "currentDetails": "Niveau {{level}}. Formule {{formula}}, {{count}} candidats. Score {{score}} sur {{rounds}}. {{status}}",
-      "irDescription": "Spectre de transmittance infrarouge de l'inconnue.",
-      "nmrDescription": "Spectre RMN du proton de l'inconnue, avec son intégrale.",
-      "carbonDescription": "Spectre RMN du carbone 13 découplé du proton de l’inconnue : une raie par type de carbone.",
-      "keyboardHelp": {
-        "heading": "Identifier la molécule",
-        "changeSelection": "Changer de niveau ou de noyau",
-        "changeSelectionDescription": "Utilisez les flèches dans le groupe des niveaux ou des noyaux pour changer la sélection.",
-        "chooseCandidate": "Choisir une molécule",
-        "chooseCandidateDescription": "Appuyez sur Espace ou Entrée sur une molécule pour proposer votre réponse.",
-        "newRound": "Commencer une autre manche",
-        "newRoundDescription": "Appuyez sur Espace ou Entrée sur le bouton de nouvelle inconnue pour commencer une autre manche."
-      }
-    }
-  },
-  "preferences": {
-    "title": "Simulation",
-    "absorbance": "Tracer les spectres infrarouges en absorbance"
-  },
   "molecules": {
     "water": "eau",
     "carbonDioxide": "dioxyde de carbone",
@@ -81,16 +15,16 @@
     "formaldehyde": "formaldéhyde",
     "ethanol": "éthanol",
     "dimethylEther": "éther diméthylique",
-    "1Propanol": "propan-1-ol",
-    "2Propanol": "propan-2-ol",
+    "onePropanol": "propan-1-ol",
+    "twoPropanol": "propan-2-ol",
     "ethylMethylEther": "méthoxyéthane",
     "allylAlcohol": "alcool allylique",
     "methylVinylEther": "éther méthylvinylique",
-    "14Dioxane": "1,4-dioxane",
+    "oneFourDioxane": "1,4-dioxane",
     "acetaldehyde": "acétaldéhyde",
     "acetone": "acétone",
     "propanal": "propanal",
-    "2Butanone": "butan-2-one",
+    "twoButanone": "butan-2-one",
     "aceticAcid": "acide acétique",
     "butanoicAcid": "acide butanoïque",
     "ethylAcetate": "acétate d'éthyle",
@@ -108,9 +42,9 @@
     "mXylene": "m-xylène",
     "pXylene": "p-xylène",
     "ethene": "éthène (éthylène)",
-    "13Butadiene": "buta-1,3-diène",
-    "135Hexatriene": "hexa-1,3,5-triène",
-    "1357Octatetraene": "octa-1,3,5,7-tétraène",
+    "oneThreeButadiene": "buta-1,3-diène",
+    "oneThreeFiveHexatriene": "hexa-1,3,5-triène",
+    "oneThreeFiveSevenOctatetraene": "octa-1,3,5,7-tétraène",
     "betaCarotene": "β-carotène",
     "naphthalene": "naphtalène",
     "anthracene": "anthracène",
@@ -300,5 +234,71 @@
     "loading": "Chargement de la prochaine inconnue…",
     "loadError": "Les spectres n'ont pas pu être chargés.",
     "carbonTitle": "RMN ¹³C (découplée ¹H), 75 MHz"
+  },
+  "a11y": {
+    "infrared": {
+      "screenSummary": {
+        "playArea": "La zone de jeu montre une molécule en 3D et son spectre de transmittance infrarouge. Chaque creux est un mode normal de vibration.",
+        "controlArea": "La zone de commande choisit la molécule, substitue des isotopes, règle la largeur des raies et affiche les bâtonnets des modes normaux et les régions des groupes fonctionnels. Pour le chlorure d’hydrogène, elle affiche aussi la structure fine rotationnelle du gaz, avec un curseur de température.",
+        "interactionHint": "Placez le focus sur le spectre et utilisez les flèches pour parcourir les pics ; la molécule vibre selon le mode choisi."
+      },
+      "currentDetails": "{{molecule}} : {{count}} modes normaux. {{selection}}",
+      "noSelection": "Aucun pic n'est sélectionné.",
+      "peak": "{{mode}} à {{wavenumber}} nombres d'onde, {{intensity}} kilomètres par mole.",
+      "spectrum": "Spectre infrarouge",
+      "spectrumHelp": "Cliquez sur un creux, ou utilisez les flèches, pour choisir une vibration.",
+      "fineSpectrum": "Spectre de rotation-vibration à haute résolution"
+    },
+    "nmr": {
+      "screenSummary": {
+        "playArea": "La zone de jeu montre une molécule en 3D dont les hydrogènes sont désignés par une lettre (ou les carbones par un numéro) selon leur environnement, son spectre RMN du proton ou du carbone 13, un agrandissement d’un signal et la table des signaux.",
+        "controlArea": "La zone de commande choisit la molécule, le noyau observé et la fréquence du spectromètre. Pour le proton, elle active l’échange au D₂O, la référence TMS, l’intégrale et la simulation exacte au second ordre ; pour le carbone, elle choisit un spectre découplé, DEPT ou couplé.",
+        "interactionHint": "Placez le focus sur le spectre et utilisez les flèches pour parcourir les signaux, ou activez une ligne de la liste des signaux. Les hydrogènes correspondants sont entourés."
+      },
+      "currentDetails": "{{molecule}} : {{count}} signaux à {{field}} mégahertz. {{selection}}",
+      "noSelection": "Aucun signal n'est sélectionné.",
+      "signal": "Signal {{label}} : {{count}} protons à {{shift}} ppm, {{multiplicity}}.",
+      "spectrum": "Spectre RMN du proton",
+      "spectrumHelp": "Cliquez sur un pic, ou utilisez les flèches, pour choisir un signal.",
+      "carbonSignal": "Carbone {{label}} : {{count}} × {{type}} à {{shift}} ppm.",
+      "carbonSpectrum": "Spectre RMN du carbone 13"
+    },
+    "uvVis": {
+      "screenSummary": {
+        "playArea": "La zone de jeu montre une molécule conjuguée avec une orbitale π dessinée en lobes rouges et bleus, ses niveaux d'énergie π remplis d'électrons, et les bandes d'absorption prévue et mesurée avec la couleur correspondante.",
+        "controlArea": "La zone de commande choisit la molécule et le modèle, Hückel ou particule dans une boîte, et active le mode Beer-Lambert avec des curseurs de concentration et de longueur du trajet optique.",
+        "interactionHint": "Comparez les longueurs d'onde prévues et mesurées dans une famille, par exemple les cyanines avec chaque modèle."
+      },
+      "currentDetails": "{{molecule}}, modèle {{model}} : {{predicted}} nanomètres prévus, {{measured}} nanomètres mesurés.",
+      "noPrediction": "pas de prévision",
+      "orbital": "Orbitale {{number}} sur {{count}}, {{occupancy}} électrons{{role}}.",
+      "levels": "Niveaux d'énergie π",
+      "levelsHelp": "Utilisez les flèches pour choisir l'orbitale dessinée sur la molécule.",
+      "quantitativeDetails": "À {{concentration}} micromoles par litre dans une cuve de {{pathLength}} centimètre, le spectromètre lit une absorbance de {{absorbance}} au maximum."
+    },
+    "unknowns": {
+      "screenSummary": {
+        "playArea": "La zone de jeu montre les spectres infrarouge et RMN du proton ou du carbone 13 d’une molécule inconnue, sa formule, son degré d’insaturation et son ion moléculaire, ainsi que des boutons pour les isomères candidats.",
+        "controlArea": "La zone de commande choisit le niveau, lance une nouvelle inconnue et fait passer le spectre RMN du proton au carbone 13.",
+        "interactionHint": "Lisez les spectres, puis appuyez sur le bouton de la molécule que vous pensez être la bonne."
+      },
+      "currentDetails": "Niveau {{level}}. Formule {{formula}}, {{count}} candidats. Score {{score}} sur {{rounds}}. {{status}}",
+      "irDescription": "Spectre de transmittance infrarouge de l'inconnue.",
+      "nmrDescription": "Spectre RMN du proton de l'inconnue, avec son intégrale.",
+      "carbonDescription": "Spectre RMN du carbone 13 découplé du proton de l’inconnue : une raie par type de carbone.",
+      "keyboardHelp": {
+        "heading": "Identifier la molécule",
+        "changeSelection": "Changer de niveau ou de noyau",
+        "changeSelectionDescription": "Utilisez les flèches dans le groupe des niveaux ou des noyaux pour changer la sélection.",
+        "chooseCandidate": "Choisir une molécule",
+        "chooseCandidateDescription": "Appuyez sur Espace ou Entrée sur une molécule pour proposer votre réponse.",
+        "newRound": "Commencer une autre manche",
+        "newRoundDescription": "Appuyez sur Espace ou Entrée sur le bouton de nouvelle inconnue pour commencer une autre manche."
+      }
+    }
+  },
+  "preferences": {
+    "title": "Simulation",
+    "absorbance": "Tracer les spectres infrarouges en absorbance"
   }
 }
