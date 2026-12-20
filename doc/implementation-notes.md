@@ -1,4 +1,29 @@
-# Spectroscopy Lab — implementation notes
+# Spectroscopy Lab — Implementation Notes
+
+Architecture, data pipeline and numerics for maintainers. The spectroscopy itself is in
+[model.md](model.md).
+
+## Architecture
+
+Four screens (`src/infrared/`, `src/nmr/`, `src/uv-vis/`, `src/unknowns/`) share a molecule
+library, a 3D viewer and a spectrum chart from `src/common/`. The spectroscopy lives in pure
+modules: `src/common/model/infrared/InfraredSpectrum.ts`, `src/common/model/vibrations/`
+(normal modes, mode names), `src/common/model/nmr/` (shifts, spin systems, environments, sampled
+curves), and per-screen `RotationalFineStructure.ts` and `PiSystem.ts`. Infrared, NMR and
+Unknowns import those shared modules; Unknowns does not import another screen's model or view.
+Screen models keep their own reactive state. The *Screens* table below lists each model's state.
+
+## Key design decisions
+
+- **Hessians offline, diagonalisation in the browser.** Only the expensive quantum chemistry is
+  precomputed; mass-weighting runs live, so isotope substitution is exact for any scheme without
+  storing one dataset per isotopologue.
+- **Rules, not tables, for NMR and UV-Vis.** Shifts, couplings and π energies are computed from
+  the bonding graph, so every molecule in the library gets a spectrum and the tests compare the
+  rules with literature values.
+- **Own Jacobi eigensolver** instead of dot's `EigenvalueDecomposition` (see *Numerics*).
+- **Molecules load lazily** per JSON file; screens offer only molecules whose data exists (see
+  *Data pipeline*).
 
 ## Data pipeline (`scripts/qm/`)
 
@@ -104,21 +129,17 @@ names, so switching language preserves the question and answer state. Result ann
 listen to result changes separately from locale refreshes. View disposal unlinks both sets of
 listeners and disposes derived range/tick Properties.
 
-IR spectrum calculations live in `src/common/model/infrared/InfraredSpectrum.ts`.
-NMR shifts, spin systems, environments and sampled curves live in `src/common/model/nmr/`.
-Infrared, NMR and Unknowns import these shared domain modules; Unknowns does not import
-another screen's model or view. Screen models retain their own reactive state and lifecycle.
-
 ## Testing
 
-Requires Node >= 26 (`engines.node` / `devEngines.runtime`).
-
-- **Unit & disposal (`npm test`):** Vitest suites across `tests/common/`, `tests/infrared/`,
-  `tests/nmr/`, `tests/uv-vis/`, `tests/unknowns/`, and `tests/memory-leak.test.ts` (using
-  `tests/helpers/memoryLeak.ts`).
-- **Architecture & lint plugins:** `npm run test:architecture` (`tests/architecture.node-test.ts`,
-  `tests/biome-plugins.node-test.ts`) and `npm run check:architecture`.
-- **Browser regressions:** `npm run test:browser` (`tests/browser/review-regressions.spec.ts`).
-- **Soak & fuzz:** `npm run test:soak` (`tests/soak/headless.soak.ts`,
-  `tests/soak/browser.spec.ts`) and `npm run test:fuzz` / `test:fuzz:quick` / `test:fuzz:long`
-  (`tests/fuzz/fuzz.spec.ts`).
+- `tests/common/`: normal-mode analysis (`normal-modes.test.ts`), the Jacobi solver
+  (`symmetric-eigen.test.ts`) and library load errors (`load-error.test.ts`).
+- `tests/infrared/`: the IR model and the HCl fine structure.
+- `tests/nmr/`: ¹H shifts and multiplets for 14 molecules within 0.3 ppm of SDBS/Pretsch values
+  (`proton-spectrum.test.ts`), ¹³C shifts for 23 molecules within 5 ppm
+  (`carbon-spectrum.test.ts`), the carbon plot windows, the exact spin-system solver, the NMR model
+  and the signal table.
+- `tests/uv-vis/`: Hückel and box models with the refitted energy constants (`pi-system.test.ts`),
+  Beer–Lambert and stray light, and the orbital diagram's accessibility.
+- `tests/unknowns/`: families, scoring, and the load-generation rules (`round-loading.test.ts`).
+- `tests/memory-leak.test.ts` and `tests/browser/review-regressions.spec.ts` (Chromium) cover
+  disposal and browser-level regressions.

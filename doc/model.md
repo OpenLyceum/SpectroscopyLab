@@ -1,12 +1,30 @@
-# Spectroscopy Lab — model
+# Spectroscopy Lab — Model
 
 Each screen turns a molecule (atoms, 3D positions, bonds with orders) into a spectrum by the
 reasoning taught in a first spectroscopy course. Only the vibrational force constants come from
-quantum chemistry, and that is computed offline.
+quantum chemistry, and that is computed offline. The data pipeline and code structure are in
+[implementation-notes.md](implementation-notes.md).
+
+## Overview
+
+- **Infrared**: animate each normal mode of a molecule, read its scaled harmonic wavenumber and
+  intensity, switch absorbance/transmittance, change the line width (HWHM 2–40 cm⁻¹, default 10)
+  and substitute isotopes (D, ¹³C, ¹⁸O…). For HCl, a high-resolution view resolves the P and R
+  branches at 50–1000 K (default 298 K). Axis 400–4000 cm⁻¹.
+- **NMR**: ¹H spectra with chemical shifts, integrals and multiplets at 60–600 MHz (default 300),
+  computed exactly (second order) or first order; D₂O shake and TMS reference. ¹³C spectra as
+  ¹H-decoupled, DEPT-135, DEPT-90 or ¹H-coupled.
+- **UV-Vis**: Hückel and particle-in-a-box π orbitals for polyenes, acenes, azulene and
+  streptocyanines, the predicted λmax against the measured one, the perceived colour, and a
+  Beer–Lambert mode (path length 0.1–5 cm, default 1 cm) with a calibration plot.
+- **Unknowns**: identify an isomer from its formula, molecular-ion cluster, IR and NMR spectra.
 
 ## Molecules
 
-- **Structures:** PubChem 3D conformers (public domain), bond orders from the SDF. Streptocyanine
+- **Structures:** PubChem 3D conformers (public domain) for 44 molecules, bond orders from the
+  SDF; 34 of them also have the computed vibrational data the IR screen and Unknowns need (the
+  others are UV-Vis chromophores). The data was computed in October 2026; to refresh or add a
+  molecule, run the scripts in `scripts/qm/` (see *Data pipeline* in implementation-notes.md). Streptocyanine
   dyes Me₂N–(CH)ₚ–NMe₂⁺ are generated as planar all-trans chains (C–C 1.39 Å, 120°), the geometry
   Kuhn's model assumes.
 - **Aromaticity:** six-rings of alternating single/double bonds are re-marked aromatic (order 1.5),
@@ -33,9 +51,6 @@ quantum chemistry, and that is computed offline.
 
 Isotopes change only masses: the Hessian is the same Born–Oppenheimer surface, which is why a
 D₂O shake moves the O–H stretch from ~3650 to ~2700 cm⁻¹ (ratio ≈ 1/√2), renames it O–D, and leaves C–H alone.
-
-**Limitations:** gas-phase harmonic frequencies, so no hydrogen-bond broadening of O–H, and no
-overtones or combination bands.
 
 ### Rotational fine structure (HCl)
 
@@ -155,3 +170,40 @@ Requesting a new question, changing level or resetting immediately invalidates t
 and clears its clues and candidates. Loading feedback remains visible until the latest request
 finishes. Only candidates of the ready question can be scored; obsolete load completions and
 failures cannot replace the current request or change its loading state.
+
+## Simplifications and assumptions
+
+- **Infrared:** gas-phase harmonic frequencies from one functional and basis, scaled by a single
+  factor, so no hydrogen-bond broadening of O–H, no anharmonicity, overtones or combination bands,
+  and no solvent. Mode names come from a crude energy partition and can be wrong for mixed modes.
+- **Rotational fine structure** is computed only for HCl, with a literature α_e because the
+  harmonic Hessian has none.
+- **¹H NMR:** shifts are additive rules, good to about 0.3 ppm for the test set; equivalence is
+  topological, so diastereotopic protons are treated as equivalent; only three-bond couplings
+  (plus geminal =CH₂ pairs through their cis/trans partners) are included, with fixed ³J values;
+  spin systems above 9 spins fall back to first order; O–H and N–H always exchange fast.
+- **¹³C NMR:** additive increments, good to about 5 ppm; relative heights are not quantitative
+  (only quaternary carbons are reduced); long-range C–H couplings are ignored.
+- **UV-Vis:** simple Hückel theory with one β per family and a linear energy fit; the box model
+  assumes equal bond lengths; one Gaussian band per molecule with a fixed width; ε values are
+  approximate (±30 %), several of them estimates.
+- **Unknowns:** the mass spectrum shows only the M, M+1 and M+2 cluster, to first order in the
+  heavy-isotope abundances, with no fragmentation.
+
+## References
+
+- PubChem (NIH NCBI) 3D conformers — molecular structures.
+- PySCF (Q. Sun et al., *J. Chem. Phys.* **153**, 024109, 2020) with geomeTRIC — B3LYP/def2-SVP
+  geometries, Hessians and dipole derivatives.
+- AME2020 atomic mass evaluation (M. Wang et al., *Chin. Phys. C* **45**, 030003, 2021) and IUPAC
+  CIAAW isotopic compositions.
+- K. P. Huber and G. Herzberg, *Constants of Diatomic Molecules* (1979) — HCl α_e.
+- E. Pretsch, P. Bühlmann and M. Badertscher, *Structure Determination of Organic Compounds*
+  (Springer) — ¹H and ¹³C increments; SDBS (AIST) — literature spectra the tests compare with.
+- D. M. Grant and E. G. Paul, *J. Am. Chem. Soc.* **86**, 2984 (1964) — alkane ¹³C increments.
+- H. Kuhn, *J. Chem. Phys.* **17**, 1198 (1949) — free-electron model.
+- H. H. Jaffé and M. Orchin, *Theory and Applications of Ultraviolet Spectroscopy* (Wiley, 1962);
+  NIST Chemistry WebBook; S. S. Malhotra and M. C. Whiting, *J. Chem. Soc.* 1960, 3812 —
+  measured λmax.
+- C. Wyman, P.-P. Sloan and P. Shirley, *J. Comput. Graph. Tech.* **2** (2), 1–11 (2013) — CIE
+  1931 colour-matching fits.
