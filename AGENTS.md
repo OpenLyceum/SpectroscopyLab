@@ -87,7 +87,7 @@ computes IR intensities, so changing an isotope only changes masses. Never hand-
 
 ## Compliance carve-outs
 
-None. This sim follows the template, the compliance audit and the skill probes without approved deviations.
+- `biome.json`: excludes the generated data in `src/common/model/library/data/`, `src/common/model/library/structures/` and `scripts/qm/structures/`.
 
 ## Design decisions
 
@@ -97,8 +97,6 @@ Deliberate departures from fleet conventions, kept here to explain them. No Bato
   (`common/model/AtomStyle.ts`, Jmol's table in `structure/Elements.ts`), as in MolScope.
   UV-Vis solution fills in `UVVisScreenView.ts` also build `new Color(r, g, b)` from model-predicted
   / measured RGB — physics/data, not theme.
-- **`src/common/model/library/data/` and `scripts/qm/structures/`** are generated data, excluded
-  from Biome in `biome.json`.
 - **`scripts/qm/`** is a dev-only Python pipeline with its own gitignored `.venv`; CI never runs it.
 
 ## Testing
