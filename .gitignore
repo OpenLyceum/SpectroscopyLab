@@ -44,3 +44,6 @@ audit.json
 # Offline quantum-chemistry pipeline (scripts/qm)
 .venv/
 __pycache__/
+
+# Template-owned entries
+.vitest/
