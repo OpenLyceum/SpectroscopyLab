@@ -40,7 +40,7 @@ computes IR intensities, so changing an isotope only changes masses. Never hand-
 | `Isotopes.ts` | AME2020 isotope masses (most abundant first) |
 | `math/symmetricEigen.ts` | Cyclic Jacobi eigen-solver (dot's `EigenvalueDecomposition.getV()` throws in scenerystack 3.0) |
 | `vibrations/NormalModeAnalysis.ts` | Mass-weighting, Eckart projection, modes, intensities (km/mol), reduced masses |
-| `vibrations/ModeCharacter.ts` | "C=O stretch" / "H–C–H bend" from an energy-weighted internal-coordinate analysis |
+| `vibrations/ModeCharacter.ts` | "C=O stretch" / "H–C–H bend" / "C–H out-of-plane bend" / "torsion about C–O" from an energy-weighted internal-coordinate analysis |
 | `SpectrumCurve.ts` | Lorentzian broadening of stick spectra |
 | `library/SpectroscopyLibrary.ts` | Library entries + families; lazy `import.meta.glob` of the data files |
 | `MoleculeViewModel.ts` | Viewer state: molecule, camera, hover, highlights, labels, animated displacement, orbital lobes |
@@ -68,10 +68,13 @@ computes IR intensities, so changing an isotope only changes masses. Never hand-
 
 - The viewer is a focusable `div` (arrows rotate, +/− zoom, Home resets, N/P walk atoms with an
   announcement, Enter/Space picks). The spectrum chart is focusable too: arrow keys step through
-  peaks (announced via `addAccessibleResponse`), Escape clears. Keys live in
+  peaks (announced via `addAccessibleResponse`), Escape clears. Atom picking is on only on NMR
+  (`atomPicking`); the other screens neither handle nor document Enter/Space. Keys live in
   `SpectroscopyLabHotkeyData.ts` and feed both listeners and the keyboard-help dialog.
 - Screen summaries have a **live** current-details paragraph naming the molecule and selected peak.
 - Charts configured with `focusable: false` still accept pointer picks, but must not request focus.
+- A derived text must depend on every string it reads: use `allStringProperties(group)`.
+- Unknowns clues are also given in words (`UnknownsDescriptions.ts`); keep molecule and group names out.
 - Unknowns candidate text and accessible names bind to localized molecule-name Properties;
   feedback and clue patterns must also update when the locale changes within a round.
 
@@ -80,6 +83,7 @@ computes IR intensities, so changing an isotope only changes masses. Never hand-
 - Carbon spectrum sampling and chart transforms share derived ranges. Keep the default
   −5…225 ppm full range and ±6 ppm zoom as minima; expand for actual coupled components plus
   1 ppm margin at low fields. Zoom tick spacing adapts to the expanded window.
+- The NMR chooser leaves out the acene and cyanine families: the shift rules do not cover them.
 - Requesting an unknown immediately clears old clues/candidates and sets `isLoadingProperty`.
   Guesses are ineligible until the current load generation completes. Late successes/failures
   must not alter a newer request, including after Reset. Preserve the previous target separately
@@ -105,14 +109,18 @@ Deliberate departures from fleet conventions, kept here to explain them. No Bato
 |---|---|
 | `tests/common/normal-modes.test.ts` | NMA against B3LYP data + experiment: mode counts, fundamentals, CO₂ selection rule, D₂O and ³⁷Cl shifts |
 | `tests/infrared/infrared-model.test.ts` | Mode naming, isotope schemes (D₂O shake), transmittance curve |
+| `tests/infrared/mode-names.test.ts` | Mode names over the whole library: linear, out-of-plane and torsional bends are never "stretch" |
+| `tests/infrared/peak-selection.test.ts` | Clicks select the nearest mode; IR-inactive modes reachable with the sticks on; inactive vs very weak |
 | `tests/infrared/fine-structure.test.ts` | HCl P/R lines: no Q branch, 2B spacing, branch convergence, ³⁷Cl partners, DCl ratios, thermal envelope |
 | `tests/nmr/*.test.ts` | 14 molecules vs literature ¹H shifts/multiplicities; field narrowing, D₂O, picking, integration; exact spin systems (AB quartet, roofing, high-field limit); 23 molecules vs literature ¹³C shifts, DEPT, coupled multiplets |
 | `tests/uv-vis/pi-system.test.ts` | Hückel levels, cyanine box λ, calibration re-derived by least squares, colours |
 | `tests/uv-vis/beer-lambert.test.ts` | A = εbc, stray-light saturation, per-molecule concentration range, colour vs concentration |
 | `tests/unknowns/unknowns.test.ts` | Formula, unsaturation, ion cluster, isomer families, scoring |
 | `tests/nmr/carbon-window.test.ts` | All coupled CH₃/CH₄ components remain sampled at both field limits |
+| `tests/unknowns/descriptions.test.ts` | The clues in words separate every isomer family without naming a candidate |
+| `tests/common/load-retry.test.ts` | Reset All retries a default molecule that failed to load |
 | `tests/unknowns/round-loading.test.ts` | Pending-round answer rejection, Reset, obsolete completion/failure and retry |
-| `tests/browser/review-regressions.spec.ts` | Chart focus/picks, carbon chart transforms, pending answers and live locale changes |
+| `tests/browser/review-regressions.spec.ts` | Chart focus/picks, carbon chart transforms, pending answers, live locale changes on every screen, slider units, info-panel paragraphs |
 | `tests/memory-leak.test.ts` | Lists the sim's disposables for `describeDisposalLeaks()` (collected after dispose, repeated cycles; opt-in double dispose) |
 | `tests/helpers/memoryLeak.ts` | Template-owned leak harness: `describeDisposalLeaks`, `forceGC`, `createAndDispose` |
 | `tests/fuzz/fuzz.spec.ts` | Optional Playwright fuzz smoke: pointer `?fuzz` + keyboard `?fuzzBoard` (template-owned; add sim-specific specs as separate files) |

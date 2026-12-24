@@ -19,7 +19,12 @@ import { computePeaks, IsotopeScheme, transmittanceCurve } from "../../common/mo
 import { hasVibrationData, loadMolecule } from "../../common/model/library/SpectroscopyLibrary.js";
 import type { Molecule } from "../../common/model/Molecule.js";
 import { MoleculeGraph } from "../../common/model/MoleculeGraph.js";
-import { CarbonSpectrumType, carbonEnvironments, carbonLines } from "../../common/model/nmr/CarbonSpectrum.js";
+import {
+  type CarbonLine,
+  CarbonSpectrumType,
+  carbonEnvironments,
+  carbonLines,
+} from "../../common/model/nmr/CarbonSpectrum.js";
 import {
   carbonSpectrum,
   fullSpectrum,
@@ -27,7 +32,7 @@ import {
   Nucleus,
   type NucleusValue,
 } from "../../common/model/nmr/NMRSpectrum.js";
-import { protonEnvironments } from "../../common/model/nmr/ProtonSpectrum.js";
+import { type ProtonEnvironment, protonEnvironments } from "../../common/model/nmr/ProtonSpectrum.js";
 import type { SampledCurve } from "../../common/model/SpectrumCurve.js";
 
 /**
@@ -49,6 +54,8 @@ export const LEVEL_COUNT = LEVEL_FAMILIES.length;
 
 const IR_HALF_WIDTH: number = UNKNOWNS_MODEL_SETTINGS.IR_HALF_WIDTH; // cm⁻¹
 const NMR_FIELD: number = UNKNOWNS_MODEL_SETTINGS.NMR_FIELD; // MHz
+/** Dips shallower than this (percent transmittance) are left out of the band list. */
+const BAND_MAX_TRANSMITTANCE: number = UNKNOWNS_MODEL_SETTINGS.BAND_MAX_TRANSMITTANCE;
 
 export type Unknown = {
   readonly target: Molecule;
@@ -58,6 +65,17 @@ export type Unknown = {
   readonly nmrIntegral: SampledCurve;
   /** ¹H-decoupled ¹³C spectrum at the same field. */
   readonly carbonSpectrum: SampledCurve;
+  /** The same spectra as lists, for the accessible descriptions. */
+  readonly irBands: readonly InfraredBand[];
+  readonly protonSignals: readonly ProtonEnvironment[];
+  readonly carbonLines: readonly CarbonLine[];
+};
+
+/** A dip a reader would pick out of the transmittance curve. */
+export type InfraredBand = {
+  readonly wavenumber: number;
+  /** Percent transmittance at the bottom of the dip. */
+  readonly transmittance: number;
 };
 
 export const GuessResult = {
@@ -215,12 +233,32 @@ export async function buildUnknown(targetId: string, candidates: readonly string
   const graph = new MoleculeGraph(target);
   const environments = protonEnvironments(graph);
   const carbon = carbonLines(carbonEnvironments(graph), CarbonSpectrumType.DECOUPLED, NMR_FIELD);
+  const irSpectrum = transmittanceCurve(computePeaks(target, IsotopeScheme.NATURAL), IR_HALF_WIDTH);
   return {
     target,
     candidates,
-    irSpectrum: transmittanceCurve(computePeaks(target, IsotopeScheme.NATURAL), IR_HALF_WIDTH),
+    irSpectrum,
+    irBands: infraredBands(irSpectrum),
+    protonSignals: environments,
+    carbonLines: carbon,
     nmrSpectrum: fullSpectrum(environments, NMR_FIELD, true, graph),
     nmrIntegral: integralTrace(fullSpectrum(environments, NMR_FIELD, false, graph)),
     carbonSpectrum: carbonSpectrum(carbon, NMR_FIELD, true),
   };
+}
+
+/** The local minima of a transmittance curve, highest wavenumber first (as the axis reads). */
+function infraredBands(curve: SampledCurve): InfraredBand[] {
+  const bands: InfraredBand[] = [];
+  for (let i = curve.y.length - 2; i > 0; i--) {
+    const transmittance = curve.y[i] ?? 100;
+    if (
+      transmittance < BAND_MAX_TRANSMITTANCE &&
+      transmittance < (curve.y[i + 1] ?? 100) &&
+      transmittance <= (curve.y[i - 1] ?? 100)
+    ) {
+      bands.push({ wavenumber: curve.x[i] ?? 0, transmittance });
+    }
+  }
+  return bands;
 }

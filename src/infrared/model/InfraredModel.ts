@@ -53,7 +53,7 @@ export const HALF_WIDTH_RANGE = new Range(
 );
 const DEFAULT_HALF_WIDTH: number = INFRARED_MODEL_SETTINGS.DEFAULT_HALF_WIDTH;
 
-/** Modes weaker than this fraction of the strongest are not offered to the peak cursor. */
+/** Modes weaker than this fraction of the strongest are offered to the peak cursor only with the sticks on. */
 const VISIBLE_FRACTION: number = INFRARED_MODEL_SETTINGS.VISIBLE_FRACTION;
 
 /** Identifies a rotational line across changes of temperature (which add or drop weak lines). */
@@ -162,26 +162,7 @@ export class InfraredModel implements TModel {
       transmittanceFromAbsorbance,
     );
 
-    this.chooser.moleculeIdProperty.link((id) => {
-      this.selectedPeakProperty.value = null;
-      this.selectedLineProperty.value = null;
-      this.viewer.loadErrorProperty.value = false;
-      const generation = ++this.loadGeneration;
-      loadMolecule(id).then(
-        (molecule) => {
-          // Ignore a load that finishes after the user has already moved on, or after dispose.
-          if (!this.disposed && generation === this.loadGeneration && this.chooser.moleculeIdProperty.value === id) {
-            this.viewer.moleculeProperty.value = molecule;
-          }
-        },
-        () => {
-          if (!this.disposed && generation === this.loadGeneration && this.chooser.moleculeIdProperty.value === id) {
-            this.viewer.moleculeProperty.value = null;
-            this.viewer.loadErrorProperty.value = true;
-          }
-        },
-      );
-    });
+    this.chooser.moleculeIdProperty.link((id) => this.load(id));
     this.isotopeSchemeProperty.lazyLink(() => {
       this.selectedPeakProperty.value = null;
       this.selectedLineProperty.value = null;
@@ -205,26 +186,57 @@ export class InfraredModel implements TModel {
     });
   }
 
+  private load(id: string): void {
+    this.selectedPeakProperty.value = null;
+    this.selectedLineProperty.value = null;
+    this.viewer.loadErrorProperty.value = false;
+    const generation = ++this.loadGeneration;
+    loadMolecule(id).then(
+      (molecule) => {
+        // Ignore a load that finishes after the user has already moved on, or after dispose.
+        if (!this.disposed && generation === this.loadGeneration && this.chooser.moleculeIdProperty.value === id) {
+          this.viewer.moleculeProperty.value = molecule;
+        }
+      },
+      () => {
+        if (!this.disposed && generation === this.loadGeneration && this.chooser.moleculeIdProperty.value === id) {
+          this.viewer.moleculeProperty.value = null;
+          this.viewer.loadErrorProperty.value = true;
+        }
+      },
+    );
+  }
+
   /** The selected peak, if any. */
   public get selectedPeak(): InfraredPeak | null {
     const index = this.selectedPeakProperty.value;
     return index === null ? null : (this.peaksProperty.value[index] ?? null);
   }
 
-  /** Peaks strong enough to see, in increasing wavenumber (the keyboard cursor's stops). */
-  public visiblePeaks(): InfraredPeak[] {
+  /**
+   * The plotted peaks that can be selected, in increasing wavenumber (the keyboard cursor's stops):
+   * those strong enough to see, or every mode — IR-inactive ones too — while the sticks are shown.
+   */
+  public selectablePeaks(): InfraredPeak[] {
+    const all = this.showSticksProperty.value;
     return this.peaksProperty.value.filter(
-      (peak) => peak.relativeIntensity >= VISIBLE_FRACTION && IR_RANGE.contains(peak.wavenumber),
+      (peak) => (all || peak.relativeIntensity >= VISIBLE_FRACTION) && IR_RANGE.contains(peak.wavenumber),
     );
   }
 
-  /** Rotational lines strong enough to see (≥ 1 % of the strongest), in increasing wavenumber. */
+  /** Plotted rotational lines strong enough to see (≥ 1 % of the strongest), in increasing wavenumber. */
   public visibleLines(): RotationalLine[] {
-    return (this.fineProperty.value?.lines ?? []).filter((line) => line.intensity >= VISIBLE_FRACTION);
+    const range = this.fineRangeProperty.value;
+    return (this.fineProperty.value?.lines ?? []).filter(
+      (line) => line.intensity >= VISIBLE_FRACTION && range.contains(line.wavenumber),
+    );
   }
 
-  /** Selects the strongest visible peak within `tolerance` cm⁻¹ of `wavenumber`; clears if none. */
-  public selectNear(wavenumber: number, tolerance: number): void {
+  /**
+   * Selects the peak nearest `wavenumber` within `tolerance` cm⁻¹; clears if none. Peaks within
+   * `resolution` cm⁻¹ of the nearest cannot be told apart on screen, so the strongest of them wins.
+   */
+  public selectNear(wavenumber: number, tolerance: number, resolution = 0): void {
     if (this.fineStructureShownProperty.value) {
       let line: RotationalLine | null = null;
       for (const candidate of this.visibleLines()) {
@@ -236,16 +248,19 @@ export class InfraredModel implements TModel {
       this.selectedLineProperty.value = line ? lineKey(line) : null;
       return;
     }
-    let best: InfraredPeak | null = null;
-    for (const peak of this.visiblePeaks()) {
-      if (Math.abs(peak.wavenumber - wavenumber) <= tolerance && (!best || peak.intensity > best.intensity)) {
-        best = peak;
-      }
-    }
-    this.selectedPeakProperty.value = best ? best.index : null;
+    const distance = (peak: InfraredPeak) => Math.abs(peak.wavenumber - wavenumber);
+    const inReach = this.selectablePeaks().filter((peak) => distance(peak) <= tolerance);
+    const nearest = inReach.reduce<InfraredPeak | null>(
+      (best, peak) => (best && distance(best) <= distance(peak) ? best : peak),
+      null,
+    );
+    const chosen = inReach
+      .filter((peak) => nearest && Math.abs(peak.wavenumber - nearest.wavenumber) <= resolution)
+      .reduce((best, peak) => (best && best.intensity >= peak.intensity ? best : peak), nearest);
+    this.selectedPeakProperty.value = chosen?.index ?? null;
   }
 
-  /** Moves the selection to the next (+1) or previous (−1) visible peak by wavenumber. */
+  /** Moves the selection to the next (+1) or previous (−1) selectable peak by wavenumber. */
   public stepSelection(direction: 1 | -1): void {
     if (this.fineStructureShownProperty.value) {
       const lines = this.visibleLines();
@@ -257,7 +272,7 @@ export class InfraredModel implements TModel {
       this.selectedLineProperty.value = nextLine ? lineKey(nextLine) : null;
       return;
     }
-    const peaks = this.visiblePeaks();
+    const peaks = this.selectablePeaks();
     if (peaks.length === 0) {
       return;
     }
@@ -276,8 +291,14 @@ export class InfraredModel implements TModel {
     this.fineStructureProperty.reset();
     this.temperatureProperty.reset();
     this.selectedLineProperty.reset();
+    const generation = this.loadGeneration;
+    const missing = this.viewer.loadErrorProperty.value || !this.viewer.molecule;
     this.chooser.reset();
     this.viewer.reset();
+    if (missing && generation === this.loadGeneration) {
+      // The molecule did not change, so nothing else would retry a load that failed.
+      this.load(this.chooser.moleculeIdProperty.value);
+    }
   }
 
   public step(dt: number): void {

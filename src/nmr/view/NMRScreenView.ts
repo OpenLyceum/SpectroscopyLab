@@ -42,7 +42,7 @@ import { CONTROL_FONT, checkbox, comboBox, label, radioGroup } from "../../commo
 import { MoleculeChooserNode } from "../../common/view/MoleculeChooserNode.js";
 import { MoleculeViewerNode } from "../../common/view/MoleculeViewerNode.js";
 import { SpectrumChartNode } from "../../common/view/SpectrumChartNode.js";
-import { lookupStringProperty, StringManager } from "../../i18n/StringManager.js";
+import { allStringProperties, lookupStringProperty, StringManager } from "../../i18n/StringManager.js";
 import SpectroscopyLabColors from "../../SpectroscopyLabColors.js";
 import { SCREEN_VIEW_MARGIN } from "../../SpectroscopyLabConstants.js";
 import type { NMRModel } from "../model/NMRModel.js";
@@ -85,6 +85,7 @@ export class NMRScreenView extends ScreenView {
     const viewerBounds = new Bounds2(0, 0, VIEWER_SIZE, VIEWER_HEIGHT);
     this.viewerNode = new MoleculeViewerNode(model.viewer, viewerBounds, {
       describeAtom: (index) => describeAtom(model, index),
+      atomPicking: true,
     });
     const viewer = new Node({
       children: [
@@ -362,12 +363,7 @@ export class NMRScreenView extends ScreenView {
         model.environmentsProperty,
         model.carbonEnvironmentsProperty,
         model.carbonSpectrumTypeProperty,
-        strings.signalRowStringProperty,
-        strings.carbonRowStringProperty,
-        strings.broadStringProperty,
-        strings.couplingValueStringProperty,
-        strings.carbonCouplingStringProperty,
-        strings.quaternaryStringProperty,
+        ...allStringProperties(strings),
       ],
       (): readonly SignalRow[] =>
         model.isCarbon

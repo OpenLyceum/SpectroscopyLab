@@ -8,15 +8,10 @@ import { toFixed } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
 import { type CarbonEnvironment, carbonTypeName } from "../../common/model/nmr/CarbonSpectrum.js";
 import type { ProtonEnvironment } from "../../common/model/nmr/ProtonSpectrum.js";
-import { lookupStringProperty, StringManager } from "../../i18n/StringManager.js";
+import { multiplicityWord } from "../../common/view/multiplicityWord.js";
+import { StringManager } from "../../i18n/StringManager.js";
 
 export { moleculeName } from "../../common/view/moleculeName.js";
-
-/** Localised multiplicity word ("quartet"), falling back to the code ("ddt"). */
-function multiplicityWord(code: string): string {
-  const words = StringManager.getInstance().getNMRStrings().multiplicities;
-  return lookupStringProperty(words, `${code}StringProperty`)?.value ?? code;
-}
 
 function isProton(signal: ProtonEnvironment | CarbonEnvironment): signal is ProtonEnvironment {
   return "multiplicity" in signal;

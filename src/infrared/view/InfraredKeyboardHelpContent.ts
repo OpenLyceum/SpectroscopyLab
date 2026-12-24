@@ -20,7 +20,7 @@ import {
 export class InfraredKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
   public constructor() {
     super(
-      [createViewerKeyboardHelpSection(), createSpectrumKeyboardHelpSection()],
+      [createViewerKeyboardHelpSection(false), createSpectrumKeyboardHelpSection()],
       [
         new ComboBoxKeyboardHelpSection(),
         new SliderControlsKeyboardHelpSection(),

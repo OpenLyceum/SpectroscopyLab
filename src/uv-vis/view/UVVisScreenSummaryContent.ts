@@ -9,7 +9,7 @@ import { DerivedProperty } from "scenerystack/axon";
 import { toFixed } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
-import { StringManager } from "../../i18n/StringManager.js";
+import { allStringProperties, StringManager } from "../../i18n/StringManager.js";
 import { ElectronicModel, type UVVisModel } from "../model/UVVisModel.js";
 import { describeOrbital } from "./EnergyLevelDiagramNode.js";
 import { uvMoleculeName } from "./UVVisDescriptions.js";
@@ -31,9 +31,9 @@ export class UVVisScreenSummaryContent extends ScreenSummaryContent {
         model.pathLengthProperty,
         model.measuredPeakAbsorbanceProperty,
         model.selectedOrbitalProperty,
-        a11y.currentDetailsStringProperty,
-        a11y.noPredictionStringProperty,
-        a11y.quantitativeDetailsStringProperty,
+        ...allStringProperties(a11y),
+        ...allStringProperties(strings),
+        ...allStringProperties(StringManager.getInstance().getMoleculeStrings()),
       ],
       () => {
         const prediction = model.predictionProperty.value;

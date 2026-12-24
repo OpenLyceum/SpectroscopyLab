@@ -25,7 +25,7 @@ export const IsotopeScheme = {
 export type IsotopeSchemeValue = (typeof IsotopeScheme)[keyof typeof IsotopeScheme];
 
 export type InfraredPeak = NormalMode & {
-  /** Index into the mode list. */
+  /** Index into the peak list (imaginary modes, which have no peak, are not counted). */
   readonly index: number;
   readonly character: ModeCharacter;
   /** Intensity relative to the strongest mode, 0–1. */
@@ -71,13 +71,13 @@ export function computePeaks(molecule: Molecule, scheme: IsotopeSchemeValue): In
   const modes = analyzeNormalModes(molecule.positions, masses, molecule.vibrations);
   const strongest = Math.max(...modes.map((mode) => mode.intensity), Number.MIN_VALUE);
   return modes
+    .filter((mode) => mode.wavenumber > 0)
     .map((mode, index) => ({
       ...mode,
       index,
       character: describeMode(molecule, mode.displacements, masses),
       relativeIntensity: mode.intensity / strongest,
-    }))
-    .filter((peak) => peak.wavenumber > 0);
+    }));
 }
 
 /** Absorbance: a Lorentzian sum of the modes, scaled so the strongest band reaches PEAK_ABSORBANCE. */

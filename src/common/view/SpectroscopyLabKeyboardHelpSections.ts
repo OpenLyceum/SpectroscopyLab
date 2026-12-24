@@ -14,7 +14,8 @@ import {
 import { StringManager } from "../../i18n/StringManager.js";
 import SpectroscopyLabHotkeyData from "../SpectroscopyLabHotkeyData.js";
 
-export const createViewerKeyboardHelpSection = (): KeyboardHelpSection =>
+/** @param atomPicking - whether this screen's viewer picks atoms (MoleculeViewerNode's option) */
+export const createViewerKeyboardHelpSection = (atomPicking: boolean): KeyboardHelpSection =>
   new KeyboardHelpSection(StringManager.getInstance().getKeyboardHelpStrings().viewerSectionStringProperty, [
     KeyboardHelpSectionRow.fromHotkeyData(SpectroscopyLabHotkeyData.ROTATE, {
       icon: KeyboardHelpIconFactory.arrowKeysRowIcon(),
@@ -27,9 +28,13 @@ export const createViewerKeyboardHelpSection = (): KeyboardHelpSection =>
     KeyboardHelpSectionRow.fromHotkeyData(SpectroscopyLabHotkeyData.RESET_VIEW),
     KeyboardHelpSectionRow.fromHotkeyData(SpectroscopyLabHotkeyData.NEXT_ATOM),
     KeyboardHelpSectionRow.fromHotkeyData(SpectroscopyLabHotkeyData.PREVIOUS_ATOM),
-    KeyboardHelpSectionRow.fromHotkeyData(SpectroscopyLabHotkeyData.PICK_ATOM, {
-      icon: KeyboardHelpIconFactory.spaceOrEnter(),
-    }),
+    ...(atomPicking
+      ? [
+          KeyboardHelpSectionRow.fromHotkeyData(SpectroscopyLabHotkeyData.PICK_ATOM, {
+            icon: KeyboardHelpIconFactory.spaceOrEnter(),
+          }),
+        ]
+      : []),
   ]);
 
 export const createSpectrumKeyboardHelpSection = (): KeyboardHelpSection =>

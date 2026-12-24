@@ -105,7 +105,7 @@
       "oxygen18": "All ¹⁶O → ¹⁸O",
       "chlorine37": "³⁵Cl → ³⁷Cl"
     },
-    "lineWidth": "Line width",
+    "lineWidth": "Line width (HWHM): {{value}} cm⁻¹",
     "showModes": "Normal modes",
     "showRegions": "Group regions",
     "regions": {
@@ -134,7 +134,12 @@
     "bandConstants": "Band origin ν₀ = {{origin}} cm⁻¹ → k = {{k}} N/m",
     "fineHint": "No Q branch: ΔJ = 0 is forbidden. Click a line to zoom in.",
     "isotopologueHint": "Each line has a weaker {{minor}} partner ({{percent}} %) just below it.",
-    "lineZoom": "Zoom: {{width}} cm⁻¹ around the line"
+    "lineZoom": "Zoom: {{width}} cm⁻¹ around the line",
+    "lineWidthName": "Line width",
+    "outOfPlane": "{{bond}} out-of-plane bend",
+    "torsion": "torsion about {{bond}}",
+    "otherMode": "skeletal deformation",
+    "veryWeak": "Very weak: the dipole barely changes"
   },
   "nmr": {
     "shiftAxis": "Chemical shift δ (ppm)",
@@ -180,7 +185,10 @@
     "carbonFrequency": "¹³C at {{value}} MHz",
     "carbonRow": "{{label}}   δ {{shift}}   {{type}}   ×{{count}}",
     "carbonCoupling": "¹J(C–H) = {{j}} Hz",
-    "quaternary": "no H: weak line, absent from DEPT"
+    "quaternary": "no H: weak line, absent from DEPT",
+    "signalsRange": "Signals {{first}}–{{last}} of {{total}}",
+    "previousSignals": "Previous signals",
+    "nextSignals": "More signals"
   },
   "uvVis": {
     "wavelengthAxis": "Wavelength (nm)",
@@ -214,7 +222,8 @@
     "transmittanceReadout": "T = 10⁻ᴬ = {{value}} %",
     "strayLight": "0.1 % stray light caps readings near A = 3.",
     "concentrationAxis": "c (µmol/L)",
-    "peakAbsorbanceAxis": "A(λmax)"
+    "peakAbsorbanceAxis": "A(λmax)",
+    "calibrationExcluded": "E = {{a}} + {{b}}·Δx eV, fitted to the acenes, not to this molecule"
   },
   "unknowns": {
     "question": "Which molecule is it?",
@@ -240,14 +249,16 @@
       "screenSummary": {
         "playArea": "The play area shows a molecule in 3D and its infrared transmittance spectrum. Each dip is a normal mode of vibration.",
         "controlArea": "The control area chooses the molecule, substitutes isotopes, sets the line width and toggles the normal-mode sticks and functional-group regions. For hydrogen chloride it also shows the rotational fine structure of the gas, with a temperature slider.",
-        "interactionHint": "Focus the spectrum and use the arrow keys to step through the peaks; the molecule vibrates in the selected mode."
+        "interactionHint": "Focus the spectrum and use the arrow keys to step through the peaks; the molecule vibrates in the selected mode. Turn on Normal modes to step through the IR-inactive modes too."
       },
       "currentDetails": "{{molecule}}: {{count}} normal modes. {{selection}}",
       "noSelection": "No peak is selected.",
       "peak": "{{mode}} at {{wavenumber}} wavenumbers, {{intensity}} kilometres per mole.",
       "spectrum": "Infrared spectrum",
       "spectrumHelp": "Click a dip, or use the arrow keys, to select a vibration.",
-      "fineSpectrum": "High-resolution rotation–vibration spectrum"
+      "fineSpectrum": "High-resolution rotation–vibration spectrum",
+      "lineWidthValue": "{{value}} wavenumbers",
+      "temperatureValue": "{{value}} kelvins"
     },
     "nmr": {
       "screenSummary": {
@@ -274,7 +285,9 @@
       "orbital": "Orbital {{number}} of {{count}}, {{occupancy}} electrons{{role}}.",
       "levels": "π energy levels",
       "levelsHelp": "Use the arrow keys to choose the orbital drawn on the molecule.",
-      "quantitativeDetails": "At {{concentration}} micromoles per litre in a {{pathLength}} centimetre cell, the spectrometer reads absorbance {{absorbance}} at the maximum."
+      "quantitativeDetails": "At {{concentration}} micromoles per litre in a {{pathLength}} centimetre cell, the spectrometer reads absorbance {{absorbance}} at the maximum.",
+      "concentrationValue": "{{value}} micromoles per litre",
+      "pathLengthValue": "{{value}} centimetres"
     },
     "unknowns": {
       "screenSummary": {
@@ -294,7 +307,19 @@
         "chooseCandidateDescription": "Press Space or Enter on a candidate to submit your guess.",
         "newRound": "Start a new round",
         "newRoundDescription": "Press Space or Enter on New unknown to start another round."
-      }
+      },
+      "irBands": "Dips, in wavenumbers: {{bands}}.",
+      "irBand": "{{wavenumber}} {{strength}}",
+      "strong": "strong",
+      "medium": "medium",
+      "weak": "weak",
+      "protonSignals": "Signals, besides the TMS reference at 0 ppm: {{signals}}.",
+      "protonSignal": "{{count}}H at {{shift}} ppm, {{multiplicity}}",
+      "broadSignal": "broad",
+      "carbonSignals": "{{count}} lines, besides the TMS reference at 0 ppm: {{lines}}.",
+      "carbonSignal": "{{shift}} ppm, relative height {{height}} percent",
+      "ionPeaks": "Molecular ion peaks: {{peaks}}.",
+      "ionPeak": "mass {{mz}}, {{relative}} percent"
     }
   },
   "preferences": {

@@ -384,6 +384,8 @@ export const CHEMICAL_SHIFT_RULES_SETTINGS = {
 
 /** Settings for common/model/nmr/NMRSpectrum.ts. */
 export const NMR_SPECTRUM_SETTINGS = {
+  /** ¹J(C–H) of tetramethylsilane (Hz). */
+  TMS_ONE_BOND_COUPLING: 118,
   /** Shift range min (ppm). */
   SHIFT_RANGE_MIN: -0.5,
   /** Shift range max (ppm). */
@@ -438,6 +440,16 @@ export const MODE_CHARACTER_SETTINGS = {
   STRETCH_CONSTANT: 5,
   /** Bend force constant, mdyn·Å/rad². */
   BEND_CONSTANT: 0.7,
+  /** Out-of-plane bend force constant of a planar atom, mdyn·Å/rad². */
+  OUT_OF_PLANE_CONSTANT: 0.4,
+  /** Torsion force constant about a single bond, mdyn·Å/rad². */
+  TORSION_CONSTANT_SINGLE: 0.1,
+  /** Torsion force constant about an aromatic bond, mdyn·Å/rad². */
+  TORSION_CONSTANT_AROMATIC: 0.25,
+  /** Torsion force constant about a double bond, mdyn·Å/rad². */
+  TORSION_CONSTANT_DOUBLE: 0.6,
+  /** Least energy that names a mode, mdyn·Å for a 1 Å largest displacement. */
+  MIN_ENERGY: 0.002,
 } as const;
 
 /** Settings for common/model/vibrations/NormalModeAnalysis.ts. */
@@ -579,7 +591,7 @@ export const INFRARED_MODEL_SETTINGS = {
   HALF_WIDTH_RANGE_MAX: 40,
   /** Default half width (cm⁻¹). */
   DEFAULT_HALF_WIDTH: 10,
-  /** Modes weaker than this fraction of the strongest are not offered to the peak cursor. */
+  /** Modes weaker than this fraction of the strongest are offered to the peak cursor only with the sticks on. */
   VISIBLE_FRACTION: 0.01,
 } as const;
 
@@ -652,8 +664,12 @@ export const INFRARED_SCREEN_VIEW_SETTINGS = {
   TITLE_FONT_SIZE: 16,
   /** Info font size (px). */
   INFO_FONT_SIZE: 14,
-  /** Below this a mode is reported as IR-inactive (km/mol). */
-  INACTIVE_INTENSITY: 0.5,
+  /** Below this an intensity is zero within the numerical error of the dipole derivatives (km/mol). */
+  INACTIVE_INTENSITY: 1e-3,
+  /** Below this an IR-active mode is reported as very weak (km/mol). */
+  WEAK_INTENSITY: 0.5,
+  /** Least stick height, so a mode without intensity still marks its place (fraction of the axis). */
+  MIN_STICK_HEIGHT: 0.02,
   /** Line zoom width (px). */
   LINE_ZOOM_WIDTH: 190,
   /** Line zoom height (px). */
@@ -762,8 +778,16 @@ export const SIGNAL_TABLE_NODE_SETTINGS = {
   DETAIL_FONT_SIZE: 12,
   /** Heading font size (px). */
   HEADING_FONT_SIZE: 14,
-  /** Max rows (px). */
+  /** Rows shown at a time (count). */
   MAX_ROWS: 8,
+  /** Room left beside the heading for the page buttons (px). */
+  HEADING_MAX_WIDTH_OFFSET: 60,
+  /** Heading spacing (px). */
+  HEADING_SPACING: 6,
+  /** Page button arrow height (px). */
+  PAGE_ARROW_HEIGHT: 7,
+  /** Page button arrow width (px). */
+  PAGE_ARROW_WIDTH: 10,
   /** Constructor spacing (px). */
   CONSTRUCTOR_SPACING: 4,
 } as const;
@@ -782,6 +806,8 @@ export const SPECTROSCOPY_LAB_PREFERENCES_NODE_SETTINGS = {
 
 /** Settings for unknowns/model/UnknownsModel.ts. */
 export const UNKNOWNS_MODEL_SETTINGS = {
+  /** Shallowest dip listed as an infrared band (% transmittance). */
+  BAND_MAX_TRANSMITTANCE: 90,
   /** Ir half width (cm⁻¹). */
   IR_HALF_WIDTH: 10,
   /** Nmr field (MHz). */
@@ -790,6 +816,10 @@ export const UNKNOWNS_MODEL_SETTINGS = {
 
 /** Settings for unknowns/view/UnknownsScreenView.ts. */
 export const UNKNOWNS_SCREEN_VIEW_SETTINGS = {
+  /** A band whose dip goes below this is described as strong (% transmittance). */
+  STRONG_BAND_TRANSMITTANCE: 35,
+  /** A band whose dip goes below this is described as medium (% transmittance). */
+  MEDIUM_BAND_TRANSMITTANCE: 70,
   FEEDBACK_MAX_WIDTH_OFFSET: 20, // px
   CANDIDATES_GROUP_TOP_OFFSET: 12, // px
   TITLE_MAX_WIDTH_OFFSET: 120, // px
@@ -1053,6 +1083,10 @@ export const SYMMETRIC_EIGEN_NUMERICS = {
 export const MODE_CHARACTER_NUMERICS = {
   /** Step parameter along the displacement vector for mode-character finite differences (dimensionless). */
   FINITE_DIFFERENCE_STEP: 1e-4,
+  /** Bond angles above this count as linear (rad; 175°). */
+  LINEAR_ANGLE: 3.054,
+  /** Largest sine of the out-of-plane angle of an atom that still counts as planar (dimensionless). */
+  PLANAR_TOLERANCE: 0.1,
   /** Mass above which a hydrogen isotope is labelled heavy (u). */
   HEAVY_HYDROGEN_MASS: 1.5,
 } as const;

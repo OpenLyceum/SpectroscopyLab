@@ -27,16 +27,17 @@ import {
   isotopeSchemeApplies,
   PEAK_ABSORBANCE,
 } from "../../common/model/infrared/InfraredSpectrum.js";
-import { nameKey } from "../../common/model/library/SpectroscopyLibrary.js";
 import type { Molecule } from "../../common/model/Molecule.js";
 import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/SpectroscopyLabButtonOptions.js";
 import { SPECTROSCOPY_LAB_SLIDER_OPTIONS } from "../../common/SpectroscopyLabControlOptions.js";
 import { SpectroscopyLabPanel } from "../../common/SpectroscopyLabPanel.js";
+import { accessibleSentences } from "../../common/view/accessibleSentences.js";
 import { checkbox, comboBox, label, labeled } from "../../common/view/ControlFactory.js";
 import { MoleculeChooserNode } from "../../common/view/MoleculeChooserNode.js";
 import { MoleculeViewerNode } from "../../common/view/MoleculeViewerNode.js";
+import { moleculeName } from "../../common/view/moleculeName.js";
 import { SpectrumChartNode, type SpectrumRegion } from "../../common/view/SpectrumChartNode.js";
-import { lookupStringProperty, StringManager } from "../../i18n/StringManager.js";
+import { allStringProperties, StringManager } from "../../i18n/StringManager.js";
 import SpectroscopyLabColors from "../../SpectroscopyLabColors.js";
 import { SCREEN_VIEW_MARGIN } from "../../SpectroscopyLabConstants.js";
 import { HALF_WIDTH_RANGE, type InfraredModel } from "../model/InfraredModel.js";
@@ -46,7 +47,7 @@ import {
   type RotationalLine,
   TEMPERATURE_RANGE,
 } from "../model/RotationalFineStructure.js";
-import { describeLine, describePeak, modeName } from "./InfraredDescriptions.js";
+import { activityNote, describeLine, describePeak, modeName } from "./InfraredDescriptions.js";
 import { InfraredScreenSummaryContent } from "./InfraredScreenSummaryContent.js";
 
 const VIEWER_SIZE: number = INFRARED_SCREEN_VIEW_SETTINGS.VIEWER_SIZE;
@@ -59,8 +60,8 @@ const INFO_WIDTH: number = INFRARED_SCREEN_VIEW_SETTINGS.INFO_WIDTH;
 const ABSORBANCE_AXIS_MAX: number = INFRARED_SCREEN_VIEW_SETTINGS.ABSORBANCE_AXIS_MAX;
 const TITLE_FONT = new PhetFont({ size: INFRARED_SCREEN_VIEW_SETTINGS.TITLE_FONT_SIZE, weight: "bold" });
 const INFO_FONT = new PhetFont(INFRARED_SCREEN_VIEW_SETTINGS.INFO_FONT_SIZE);
-/** Below this a mode is reported as IR-inactive (km/mol). */
-const INACTIVE_INTENSITY: number = INFRARED_SCREEN_VIEW_SETTINGS.INACTIVE_INTENSITY;
+/** Modes closer than one pixel cannot be told apart by a click, cm⁻¹. */
+const PICK_RESOLUTION = IR_RANGE.getLength() / CHART_WIDTH;
 const LINE_ZOOM_WIDTH: number = INFRARED_SCREEN_VIEW_SETTINGS.LINE_ZOOM_WIDTH;
 const LINE_ZOOM_HEIGHT: number = INFRARED_SCREEN_VIEW_SETTINGS.LINE_ZOOM_HEIGHT;
 /** Info text width beside the line zoom. */
@@ -124,10 +125,18 @@ export class InfraredScreenView extends ScreenView {
     model.viewer.moleculeProperty.link(isotopeLink);
     const widthSlider = new HSlider(model.halfWidthProperty, HALF_WIDTH_RANGE, {
       ...SPECTROSCOPY_LAB_SLIDER_OPTIONS,
-      accessibleName: strings.lineWidthStringProperty,
+      accessibleName: strings.lineWidthNameStringProperty,
+      pdomCreateAriaValueText: (value: number | null) =>
+        StringUtils.fillIn(a11y.lineWidthValueStringProperty.value, {
+          value: toFixed(value ?? model.halfWidthProperty.value, 0),
+        }),
+      pdomDependencies: [a11y.lineWidthValueStringProperty],
       keyboardStep: INFRARED_SCREEN_VIEW_SETTINGS.WIDTH_SLIDER_KEYBOARD_STEP,
     });
-    const widthControl = labeled(strings.lineWidthStringProperty, widthSlider, CONTROL_WIDTH);
+    const widthLabelProperty = new PatternStringProperty(strings.lineWidthStringProperty, {
+      value: new DerivedProperty([model.halfWidthProperty], (w) => toFixed(w, 0)),
+    });
+    const widthControl = labeled(widthLabelProperty, widthSlider, CONTROL_WIDTH);
     const temperatureLabelProperty = new PatternStringProperty(strings.temperatureStringProperty, {
       value: new DerivedProperty([model.temperatureProperty], (t) => toFixed(t, 0)),
     });
@@ -136,6 +145,11 @@ export class InfraredScreenView extends ScreenView {
       constrainValue: (value: number) => roundSymmetric(value / TEMPERATURE_STEP) * TEMPERATURE_STEP,
       keyboardStep: TEMPERATURE_STEP * 5,
       accessibleName: strings.temperatureNameStringProperty,
+      pdomCreateAriaValueText: (value: number | null) =>
+        StringUtils.fillIn(a11y.temperatureValueStringProperty.value, {
+          value: toFixed(value ?? model.temperatureProperty.value, 0),
+        }),
+      pdomDependencies: [a11y.temperatureValueStringProperty],
     });
     const temperatureControl = labeled(temperatureLabelProperty, temperatureSlider, CONTROL_WIDTH);
     const fineCheckbox = checkbox(model.fineStructureProperty, strings.fineStructureStringProperty, CONTROL_WIDTH - 30);
@@ -202,7 +216,10 @@ export class InfraredScreenView extends ScreenView {
         .filter((peak) => peak.wavenumber > 0)
         .map((peak) => ({
           position: peak.wavenumber,
-          height: INFRARED_SCREEN_VIEW_SETTINGS.STICKS_PROPERTY_HEIGHT_FACTOR * peak.relativeIntensity,
+          height: Math.max(
+            INFRARED_SCREEN_VIEW_SETTINGS.STICKS_PROPERTY_HEIGHT_FACTOR * peak.relativeIntensity,
+            INFRARED_SCREEN_VIEW_SETTINGS.MIN_STICK_HEIGHT,
+          ),
         })),
     );
     // In absorbance the sticks rise to the band height they would reach if isolated.
@@ -239,7 +256,8 @@ export class InfraredScreenView extends ScreenView {
         regions,
         regionsVisibleProperty: model.showRegionsProperty,
         selectedXProperty,
-        pick: (x, tolerance) => model.selectNear(x, Math.max(tolerance, 3 * model.halfWidthProperty.value)),
+        pick: (x, tolerance) =>
+          model.selectNear(x, Math.max(tolerance, 3 * model.halfWidthProperty.value), PICK_RESOLUTION),
         step: (direction) => model.stepSelection(direction),
         clear: () => {
           model.selectedPeakProperty.value = null;
@@ -370,17 +388,17 @@ export class InfraredScreenView extends ScreenView {
           : transmittanceChart;
 
     // ── Selected-mode panel ─────────────────────────────────────────────────────
+    const infoText = new VBox({
+      // An element of its own, so the paragraph may be empty while a molecule loads.
+      tagName: "div",
+      align: "left",
+      spacing: INFRARED_SCREEN_VIEW_SETTINGS.INFO_CONTENT_ITEM_1_SPACING,
+      children: [modeTitle, ...modeLines],
+    });
     const infoContent = new HBox({
       spacing: INFRARED_SCREEN_VIEW_SETTINGS.INFO_CONTENT_SPACING,
       align: "top",
-      children: [
-        new VBox({
-          align: "left",
-          spacing: INFRARED_SCREEN_VIEW_SETTINGS.INFO_CONTENT_ITEM_1_SPACING,
-          children: [modeTitle, ...modeLines],
-        }),
-        lineZoom,
-      ],
+      children: [infoText, lineZoom],
     });
     const infoPanel = new SpectroscopyLabPanel(infoContent, {
       minWidth: INFO_WIDTH + INFRARED_SCREEN_VIEW_SETTINGS.INFO_PANEL_MIN_WIDTH_OFFSET,
@@ -389,7 +407,32 @@ export class InfraredScreenView extends ScreenView {
       right: transmittanceChart.right,
       top: viewer.top + CHART_HEIGHT + INFRARED_SCREEN_VIEW_SETTINGS.INFO_PANEL_TOP_OFFSET,
     });
-    const moleculeNames = StringManager.getInstance().getMoleculeStrings();
+    const infoTexts = (): string[] => {
+      const peak = model.selectedPeak;
+      const molecule = model.viewer.molecule;
+      const fine = model.fineProperty.value;
+      if (model.fineStructureShownProperty.value && fine) {
+        return fineStructureInfo(fine, model.selectedLineDataProperty.value);
+      }
+      if (peak) {
+        return [
+          `${modeName(peak)} — ${formatWavenumber(peak.wavenumber)}`,
+          StringUtils.fillIn(strings.intensityStringProperty.value, { value: toFixed(peak.intensity, 1) }),
+          StringUtils.fillIn(strings.reducedMassStringProperty.value, { value: toFixed(peak.reducedMass, 2) }),
+          activityNote(peak),
+        ];
+      }
+      const count = model.peaksProperty.value.length;
+      const atoms = molecule?.elements.length ?? 0;
+      return [
+        molecule ? moleculeName(molecule.id) : "",
+        StringUtils.fillIn(strings.modeCountStringProperty.value, { count, external: 3 * atoms - count }),
+        molecule?.vibrations
+          ? StringUtils.fillIn(strings.methodStringProperty.value, { scale: molecule.vibrations.scale })
+          : "",
+        strings.selectHintStringProperty.value,
+      ];
+    };
     const infoMultilink = Multilink.multilinkAny(
       [
         model.selectedPeakProperty,
@@ -398,54 +441,15 @@ export class InfraredScreenView extends ScreenView {
         model.fineStructureShownProperty,
         model.fineProperty,
         model.selectedLineDataProperty,
-        strings.lineTitleStringProperty,
-        strings.bandTitleStringProperty,
-        strings.rotationalConstantsStringProperty,
-        strings.bandConstantsStringProperty,
-        strings.fineHintStringProperty,
-        strings.isotopologueHintStringProperty,
-        strings.stretchStringProperty,
-        strings.wavenumberStringProperty,
-        strings.intensityStringProperty,
-        strings.selectHintStringProperty,
-        strings.modeCountStringProperty,
+        ...allStringProperties(strings),
+        ...allStringProperties(StringManager.getInstance().getMoleculeStrings()),
       ],
       () => {
-        const peak = model.selectedPeak;
-        const molecule = model.viewer.molecule;
-        const fine = model.fineProperty.value;
-        if (model.fineStructureShownProperty.value && fine) {
-          const texts = fineStructureInfo(fine, model.selectedLineDataProperty.value);
-          [modeTitle, ...modeLines].forEach((text, i) => {
-            text.string = texts[i] ?? "";
-          });
-          return;
-        }
-        if (peak) {
-          modeTitle.string = `${modeName(peak)} — ${formatWavenumber(peak.wavenumber)}`;
-          modeLines[0].string = StringUtils.fillIn(strings.intensityStringProperty.value, {
-            value: toFixed(peak.intensity, 1),
-          });
-          modeLines[1].string = StringUtils.fillIn(strings.reducedMassStringProperty.value, {
-            value: toFixed(peak.reducedMass, 2),
-          });
-          modeLines[2].string = peak.intensity < INACTIVE_INTENSITY ? strings.inactiveStringProperty.value : "";
-        } else {
-          const name = molecule
-            ? (lookupStringProperty(moleculeNames, `${nameKey(molecule.id)}StringProperty`)?.value ?? molecule.id)
-            : "";
-          const count = model.peaksProperty.value.length;
-          const atoms = molecule?.elements.length ?? 0;
-          modeTitle.string = name;
-          modeLines[0].string = StringUtils.fillIn(strings.modeCountStringProperty.value, {
-            count,
-            external: 3 * atoms - count,
-          });
-          modeLines[1].string = molecule?.vibrations
-            ? StringUtils.fillIn(strings.methodStringProperty.value, { scale: molecule.vibrations.scale })
-            : "";
-          modeLines[2].string = strings.selectHintStringProperty.value;
-        }
+        const texts = infoTexts();
+        [modeTitle, ...modeLines].forEach((text, i) => {
+          text.string = texts[i] ?? "";
+        });
+        infoText.accessibleParagraph = accessibleSentences(texts);
       },
     );
 
@@ -495,6 +499,7 @@ export class InfraredScreenView extends ScreenView {
           absorbanceChart,
           fineTransmittanceChart,
           fineAbsorbanceChart,
+          infoText,
           controls,
           resetAllButton,
         ],
@@ -509,6 +514,7 @@ export class InfraredScreenView extends ScreenView {
       infoMultilink.dispose();
       chartVisibilityMultilink.dispose();
       temperatureLabelProperty.dispose();
+      widthLabelProperty.dispose();
       fineSticksProperty.dispose();
       selectedLineXProperty.dispose();
       noCursorProperty.dispose();

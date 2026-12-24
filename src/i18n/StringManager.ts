@@ -169,6 +169,19 @@ export class StringManager {
 }
 
 /**
+ * Every string Property in a group, nested groups included. A derived text that reads several
+ * strings of a group must depend on all of them: they change one at a time on a locale switch.
+ */
+export function allStringProperties(group: object): ReadOnlyProperty<string>[] {
+  return Object.values(group).flatMap((value: unknown) => {
+    if (value === null || typeof value !== "object") {
+      return [];
+    }
+    return "value" in value ? [value as ReadOnlyProperty<string>] : allStringProperties(value);
+  });
+}
+
+/**
  * A nested string property by its runtime key (`waterStringProperty`), or undefined when the key
  * is not a string property. Dynamic molecule and multiplicity names cannot be indexed with a
  * literal, so this is the one place that reads them.

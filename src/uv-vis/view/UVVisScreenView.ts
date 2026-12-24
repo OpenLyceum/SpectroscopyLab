@@ -20,14 +20,16 @@ import { HSlider } from "scenerystack/sun";
 import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/SpectroscopyLabButtonOptions.js";
 import { SPECTROSCOPY_LAB_SLIDER_OPTIONS } from "../../common/SpectroscopyLabControlOptions.js";
 import { SpectroscopyLabPanel } from "../../common/SpectroscopyLabPanel.js";
+import { accessibleSentences } from "../../common/view/accessibleSentences.js";
 import { checkbox, label, labeled, radioGroup } from "../../common/view/ControlFactory.js";
 import { MoleculeChooserNode } from "../../common/view/MoleculeChooserNode.js";
 import { MoleculeViewerNode } from "../../common/view/MoleculeViewerNode.js";
 import { SpectrumChartNode } from "../../common/view/SpectrumChartNode.js";
-import { StringManager } from "../../i18n/StringManager.js";
+import { allStringProperties, StringManager } from "../../i18n/StringManager.js";
 import SpectroscopyLabColors from "../../SpectroscopyLabColors.js";
 import { SCREEN_VIEW_MARGIN } from "../../SpectroscopyLabConstants.js";
 import {
+  CALIBRATION_EXCLUDED,
   CONCENTRATION_FRACTION_RANGE,
   ElectronicModel,
   type ElectronicModelValue,
@@ -75,6 +77,7 @@ export class UVVisScreenView extends ScreenView {
     super(options);
 
     const strings = StringManager.getInstance().getUVVisStrings();
+    const a11y = StringManager.getInstance().getUVVisA11yStrings();
     const listParent = new Node();
 
     // ── Viewer ──────────────────────────────────────────────────────────────────
@@ -105,10 +108,12 @@ export class UVVisScreenView extends ScreenView {
       UV_VIS_SCREEN_VIEW_SETTINGS.ELECTRONIC_MODEL_RADIO_GROUP_MAX_WIDTH,
       "horizontal",
     );
+    const concentrationValueProperty = new DerivedProperty(
+      [model.concentrationProperty, model.maxConcentrationProperty],
+      (c, maximum) => toFixed(c, maximum < 50 ? 1 : 0),
+    );
     const concentrationLabelProperty = new PatternStringProperty(strings.concentrationStringProperty, {
-      value: new DerivedProperty([model.concentrationProperty, model.maxConcentrationProperty], (c, maximum) =>
-        toFixed(c, maximum < 50 ? 1 : 0),
-      ),
+      value: concentrationValueProperty,
     });
     const pathLengthLabelProperty = new PatternStringProperty(strings.pathLengthStringProperty, {
       value: new DerivedProperty([model.pathLengthProperty], (b) => toFixed(b, 1)),
@@ -119,12 +124,20 @@ export class UVVisScreenView extends ScreenView {
       constrainValue: (value: number) => roundSymmetric(value * CONCENTRATION_STEPS) / CONCENTRATION_STEPS,
       keyboardStep: 5 / CONCENTRATION_STEPS,
       accessibleName: strings.concentrationNameStringProperty,
+      pdomCreateAriaValueText: () =>
+        StringUtils.fillIn(a11y.concentrationValueStringProperty.value, { value: concentrationValueProperty.value }),
+      pdomDependencies: [concentrationValueProperty, a11y.concentrationValueStringProperty],
     });
     const pathLengthSlider = new HSlider(model.pathLengthProperty, PATH_LENGTH_RANGE, {
       ...SPECTROSCOPY_LAB_SLIDER_OPTIONS,
       constrainValue: (value: number) => roundSymmetric(value / PATH_LENGTH_STEP) * PATH_LENGTH_STEP,
       keyboardStep: PATH_LENGTH_STEP,
       accessibleName: strings.pathLengthNameStringProperty,
+      pdomCreateAriaValueText: (value: number | null) =>
+        StringUtils.fillIn(a11y.pathLengthValueStringProperty.value, {
+          value: toFixed(value ?? model.pathLengthProperty.value, 1),
+        }),
+      pdomDependencies: [a11y.pathLengthValueStringProperty],
     });
     const quantitativeControls = new HBox({
       spacing: UV_VIS_SCREEN_VIEW_SETTINGS.QUANTITATIVE_CONTROLS_SPACING,
@@ -280,16 +293,19 @@ export class UVVisScreenView extends ScreenView {
           }),
         ],
       });
+    const resultsText = new VBox({
+      // An element of its own, so the paragraph may be empty while a molecule loads.
+      tagName: "div",
+      align: "left",
+      spacing: UV_VIS_SCREEN_VIEW_SETTINGS.RESULTS_ITEM_1_SPACING,
+      children: [predictedText, measuredText, gapText, methodText],
+    });
     const results = new SpectroscopyLabPanel(
       new HBox({
         spacing: UV_VIS_SCREEN_VIEW_SETTINGS.RESULTS_SPACING,
         align: "top",
         children: [
-          new VBox({
-            align: "left",
-            spacing: UV_VIS_SCREEN_VIEW_SETTINGS.RESULTS_ITEM_1_SPACING,
-            children: [predictedText, measuredText, gapText, methodText],
-          }),
+          resultsText,
           new VBox({
             spacing: UV_VIS_SCREEN_VIEW_SETTINGS.RESULTS_ITEM_2_SPACING,
             children: [
@@ -324,15 +340,12 @@ export class UVVisScreenView extends ScreenView {
         model.predictedColorProperty,
         model.measuredColorProperty,
         model.electronicModelProperty,
-        strings.predictedStringProperty,
-        strings.measuredStringProperty,
-        strings.notLinearStringProperty,
+        ...allStringProperties(strings),
       ],
       () => {
         const prediction = model.predictionProperty.value;
         const measured = model.measuredWavelengthProperty.value;
         const box = model.electronicModelProperty.value === ElectronicModel.BOX;
-        const pi = model.piSystemProperty.value;
         predictedText.string = prediction
           ? StringUtils.fillIn(strings.predictedStringProperty.value, { value: toFixed(prediction.wavelength, 0) })
           : box
@@ -347,18 +360,13 @@ export class UVVisScreenView extends ScreenView {
               gap: toFixed(prediction.gap, box ? 2 : 3),
             })
           : "";
-        const calibration = HUECKEL_CALIBRATION[familyOf(model.chooser.moleculeIdProperty.value) ?? "polyenes"];
-        methodText.string = !prediction
-          ? ""
-          : box && pi
-            ? StringUtils.fillIn(strings.boxLengthStringProperty.value, {
-                length: toFixed(pi.boxLength() * 1e10, 2),
-                electrons: pi.electrons,
-              })
-            : StringUtils.fillIn(strings.calibrationStringProperty.value, {
-                a: toFixed(calibration?.a ?? 0, 2),
-                b: toFixed(calibration?.b ?? 0, 2),
-              });
+        methodText.string = methodLine(model);
+        resultsText.accessibleParagraph = accessibleSentences([
+          predictedText.string,
+          measuredText.string,
+          gapText.string,
+          methodText.string,
+        ]);
         const toColor = (rgb: readonly [number, number, number] | null) =>
           rgb ? new Color(rgb[0], rgb[1], rgb[2]) : SpectroscopyLabColors.panelBackgroundColorProperty.value;
         predictedSwatch.fill = toColor(model.predictedColorProperty.value);
@@ -410,28 +418,28 @@ export class UVVisScreenView extends ScreenView {
       clear: () => undefined,
       focusable: false,
     });
+    const calibrationTextBox = new VBox({
+      // An element of its own, so the paragraph may be empty while a molecule loads.
+      tagName: "div",
+      align: "left",
+      spacing: UV_VIS_SCREEN_VIEW_SETTINGS.CALIBRATION_PANEL_ITEM_1_SPACING,
+      children: [
+        new Text(strings.calibrationTitleStringProperty, {
+          font: TITLE_FONT,
+          fill: SpectroscopyLabColors.textColorProperty,
+          maxWidth: CALIBRATION_TEXT_WIDTH,
+        }),
+        epsilonText,
+        absorbanceText,
+        transmittanceText,
+        strayText,
+      ],
+    });
     const calibrationPanel = new SpectroscopyLabPanel(
       new HBox({
         spacing: UV_VIS_SCREEN_VIEW_SETTINGS.CALIBRATION_PANEL_SPACING,
         align: "top",
-        children: [
-          new VBox({
-            align: "left",
-            spacing: UV_VIS_SCREEN_VIEW_SETTINGS.CALIBRATION_PANEL_ITEM_1_SPACING,
-            children: [
-              new Text(strings.calibrationTitleStringProperty, {
-                font: TITLE_FONT,
-                fill: SpectroscopyLabColors.textColorProperty,
-                maxWidth: CALIBRATION_TEXT_WIDTH,
-              }),
-              epsilonText,
-              absorbanceText,
-              transmittanceText,
-              strayText,
-            ],
-          }),
-          calibrationChart,
-        ],
+        children: [calibrationTextBox, calibrationChart],
       }),
       {
         align: "left",
@@ -446,9 +454,7 @@ export class UVVisScreenView extends ScreenView {
         model.measuredWavelengthProperty,
         model.peakAbsorbanceProperty,
         model.measuredPeakAbsorbanceProperty,
-        strings.epsilonStringProperty,
-        strings.absorbanceReadoutStringProperty,
-        strings.transmittanceReadoutStringProperty,
+        ...allStringProperties(strings),
       ],
       () => {
         const quantitative = model.quantitativeProperty.value;
@@ -470,6 +476,13 @@ export class UVVisScreenView extends ScreenView {
         transmittanceText.string = StringUtils.fillIn(strings.transmittanceReadoutStringProperty.value, {
           value: toFixed(100 * 10 ** -model.peakAbsorbanceProperty.value, 1),
         });
+        calibrationTextBox.accessibleParagraph = accessibleSentences([
+          strings.calibrationTitleStringProperty.value,
+          epsilonText.string,
+          absorbanceText.string,
+          transmittanceText.string,
+          strings.strayLightStringProperty.value,
+        ]);
       },
     );
 
@@ -485,12 +498,15 @@ export class UVVisScreenView extends ScreenView {
     });
 
     this.children = [viewer, controls, upper, results, calibrationPanel, resetAllButton, listParent];
-    this.addChild(new Node({ pdomOrder: [this.viewerNode, diagram, controls, resetAllButton] }));
+    this.addChild(
+      new Node({ pdomOrder: [this.viewerNode, diagram, resultsText, controls, calibrationTextBox, resetAllButton] }),
+    );
 
     this.disposeUVVisScreenView = () => {
       resultsMultilink.dispose();
       calibrationMultilink.dispose();
       concentrationLabelProperty.dispose();
+      concentrationValueProperty.dispose();
       pathLengthLabelProperty.dispose();
       yRangeProperty.dispose();
       calibrationRangeProperty.dispose();
@@ -508,4 +524,28 @@ export class UVVisScreenView extends ScreenView {
     this.disposeUVVisScreenView();
     super.dispose();
   }
+}
+
+/** How the current prediction was made: the box and its electrons, or the Hückel energy calibration. */
+function methodLine(model: UVVisModel): string {
+  const strings = StringManager.getInstance().getUVVisStrings();
+  const pi = model.piSystemProperty.value;
+  if (!(model.predictionProperty.value && pi)) {
+    return "";
+  }
+  if (model.electronicModelProperty.value === ElectronicModel.BOX) {
+    return StringUtils.fillIn(strings.boxLengthStringProperty.value, {
+      length: toFixed(pi.boxLength() * 1e10, 2),
+      electrons: pi.electrons,
+    });
+  }
+  const id = model.chooser.moleculeIdProperty.value;
+  const calibration = HUECKEL_CALIBRATION[familyOf(id) ?? "polyenes"];
+  const pattern = CALIBRATION_EXCLUDED.has(id)
+    ? strings.calibrationExcludedStringProperty
+    : strings.calibrationStringProperty;
+  return StringUtils.fillIn(pattern.value, {
+    a: toFixed(calibration?.a ?? 0, 2),
+    b: toFixed(calibration?.b ?? 0, 2),
+  });
 }

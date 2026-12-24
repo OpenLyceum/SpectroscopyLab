@@ -10,13 +10,14 @@ import { DerivedProperty } from "scenerystack/axon";
 import { toFixed } from "scenerystack/dot";
 import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
-import { StringManager } from "../../i18n/StringManager.js";
+import { allStringProperties, StringManager } from "../../i18n/StringManager.js";
 import type { NMRModel } from "../model/NMRModel.js";
 import { describeSignal, moleculeName } from "./NMRDescriptions.js";
 
 export class NMRScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: NMRModel) {
-    const a11y = StringManager.getInstance().getNMRA11yStrings();
+    const stringManager = StringManager.getInstance();
+    const a11y = stringManager.getNMRA11yStrings();
 
     // ScreenSummaryContent lives as long as its ScreenView (the whole sim), so this is never disposed.
     const currentDetailsProperty = DerivedProperty.deriveAny(
@@ -27,10 +28,9 @@ export class NMRScreenSummaryContent extends ScreenSummaryContent {
         model.nucleusProperty,
         model.selectedSignalProperty,
         model.fieldProperty,
-        a11y.currentDetailsStringProperty,
-        a11y.noSelectionStringProperty,
-        a11y.signalStringProperty,
-        a11y.carbonSignalStringProperty,
+        ...allStringProperties(a11y),
+        ...allStringProperties(stringManager.getNMRStrings()),
+        ...allStringProperties(stringManager.getMoleculeStrings()),
       ],
       () => {
         const molecule = model.viewer.molecule;

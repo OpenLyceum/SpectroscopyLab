@@ -105,7 +105,7 @@
       "oxygen18": "Tous les ¹⁶O → ¹⁸O",
       "chlorine37": "³⁵Cl → ³⁷Cl"
     },
-    "lineWidth": "Largeur de raie",
+    "lineWidth": "Largeur de raie (HWHM) : {{value}} cm⁻¹",
     "showModes": "Modes normaux",
     "showRegions": "Régions des groupes",
     "regions": {
@@ -134,7 +134,12 @@
     "bandConstants": "Origine de bande ν₀ = {{origin}} cm⁻¹ → k = {{k}} N/m",
     "fineHint": "Pas de branche Q : ΔJ = 0 est interdit. Cliquez sur une raie pour l’agrandir.",
     "isotopologueHint": "Chaque raie a juste en dessous une partenaire plus faible, {{minor}} ({{percent}} %).",
-    "lineZoom": "Agrandissement : {{width}} cm⁻¹ autour de la raie"
+    "lineZoom": "Agrandissement : {{width}} cm⁻¹ autour de la raie",
+    "lineWidthName": "Largeur de raie",
+    "outOfPlane": "déformation {{bond}} hors du plan",
+    "torsion": "torsion autour de {{bond}}",
+    "otherMode": "déformation du squelette",
+    "veryWeak": "Très faible : le dipôle varie à peine"
   },
   "nmr": {
     "shiftAxis": "Déplacement chimique δ (ppm)",
@@ -180,7 +185,10 @@
     "carbonFrequency": "¹³C à {{value}} MHz",
     "carbonRow": "{{label}}   δ {{shift}}   {{type}}   ×{{count}}",
     "carbonCoupling": "¹J(C–H) = {{j}} Hz",
-    "quaternary": "sans H : raie faible, absente en DEPT"
+    "quaternary": "sans H : raie faible, absente en DEPT",
+    "signalsRange": "Signaux {{first}}–{{last}} sur {{total}}",
+    "previousSignals": "Signaux précédents",
+    "nextSignals": "Signaux suivants"
   },
   "uvVis": {
     "wavelengthAxis": "Longueur d'onde (nm)",
@@ -214,7 +222,8 @@
     "transmittanceReadout": "T = 10⁻ᴬ = {{value}} %",
     "strayLight": "0,1 % de lumière parasite plafonne les lectures vers A = 3.",
     "concentrationAxis": "c (µmol/L)",
-    "peakAbsorbanceAxis": "A(λmax)"
+    "peakAbsorbanceAxis": "A(λmax)",
+    "calibrationExcluded": "E = {{a}} + {{b}}·Δx eV, ajusté sur les acènes, sans cette molécule"
   },
   "unknowns": {
     "question": "De quelle molécule s'agit-il ?",
@@ -240,14 +249,16 @@
       "screenSummary": {
         "playArea": "La zone de jeu montre une molécule en 3D et son spectre de transmittance infrarouge. Chaque creux est un mode normal de vibration.",
         "controlArea": "La zone de commande choisit la molécule, substitue des isotopes, règle la largeur des raies et affiche les bâtonnets des modes normaux et les régions des groupes fonctionnels. Pour le chlorure d’hydrogène, elle affiche aussi la structure fine rotationnelle du gaz, avec un curseur de température.",
-        "interactionHint": "Placez le focus sur le spectre et utilisez les flèches pour parcourir les pics ; la molécule vibre selon le mode choisi."
+        "interactionHint": "Placez le focus sur le spectre et utilisez les flèches pour parcourir les pics ; la molécule vibre selon le mode choisi. Activez Modes normaux pour parcourir aussi les modes inactifs en IR."
       },
       "currentDetails": "{{molecule}} : {{count}} modes normaux. {{selection}}",
       "noSelection": "Aucun pic n'est sélectionné.",
       "peak": "{{mode}} à {{wavenumber}} nombres d'onde, {{intensity}} kilomètres par mole.",
       "spectrum": "Spectre infrarouge",
       "spectrumHelp": "Cliquez sur un creux, ou utilisez les flèches, pour choisir une vibration.",
-      "fineSpectrum": "Spectre de rotation-vibration à haute résolution"
+      "fineSpectrum": "Spectre de rotation-vibration à haute résolution",
+      "lineWidthValue": "{{value}} nombres d'onde",
+      "temperatureValue": "{{value}} kelvins"
     },
     "nmr": {
       "screenSummary": {
@@ -274,7 +285,9 @@
       "orbital": "Orbitale {{number}} sur {{count}}, {{occupancy}} électrons{{role}}.",
       "levels": "Niveaux d'énergie π",
       "levelsHelp": "Utilisez les flèches pour choisir l'orbitale dessinée sur la molécule.",
-      "quantitativeDetails": "À {{concentration}} micromoles par litre dans une cuve de {{pathLength}} centimètre, le spectromètre lit une absorbance de {{absorbance}} au maximum."
+      "quantitativeDetails": "À {{concentration}} micromoles par litre dans une cuve de {{pathLength}} centimètre, le spectromètre lit une absorbance de {{absorbance}} au maximum.",
+      "concentrationValue": "{{value}} micromoles par litre",
+      "pathLengthValue": "{{value}} centimètres"
     },
     "unknowns": {
       "screenSummary": {
@@ -294,7 +307,19 @@
         "chooseCandidateDescription": "Appuyez sur Espace ou Entrée sur une molécule pour proposer votre réponse.",
         "newRound": "Commencer une autre manche",
         "newRoundDescription": "Appuyez sur Espace ou Entrée sur le bouton de nouvelle inconnue pour commencer une autre manche."
-      }
+      },
+      "irBands": "Creux, en nombres d'onde : {{bands}}.",
+      "irBand": "{{wavenumber}} {{strength}}",
+      "strong": "fort",
+      "medium": "moyen",
+      "weak": "faible",
+      "protonSignals": "Signaux, outre la référence TMS à 0 ppm : {{signals}}.",
+      "protonSignal": "{{count}}H à {{shift}} ppm, {{multiplicity}}",
+      "broadSignal": "large",
+      "carbonSignals": "{{count}} raies, outre la référence TMS à 0 ppm : {{lines}}.",
+      "carbonSignal": "{{shift}} ppm, hauteur relative {{height}} pour cent",
+      "ionPeaks": "Pics de l'ion moléculaire : {{peaks}}.",
+      "ionPeak": "masse {{mz}}, {{relative}} pour cent"
     }
   },
   "preferences": {

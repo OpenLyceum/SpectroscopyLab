@@ -9,7 +9,7 @@ import { DerivedProperty } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
 import { nameKey } from "../../common/model/library/SpectroscopyLibrary.js";
-import { lookupStringProperty, StringManager } from "../../i18n/StringManager.js";
+import { allStringProperties, lookupStringProperty, StringManager } from "../../i18n/StringManager.js";
 import type { InfraredModel } from "../model/InfraredModel.js";
 import { describeLine, describePeak } from "./InfraredDescriptions.js";
 
@@ -27,9 +27,9 @@ export class InfraredScreenSummaryContent extends ScreenSummaryContent {
         model.selectedPeakProperty,
         model.selectedLineDataProperty,
         model.fineStructureShownProperty,
-        a11y.currentDetailsStringProperty,
-        a11y.noSelectionStringProperty,
-        a11y.peakStringProperty,
+        ...allStringProperties(a11y),
+        ...allStringProperties(stringManager.getInfraredStrings()),
+        ...allStringProperties(names),
       ],
       () => {
         const molecule = model.viewer.molecule;

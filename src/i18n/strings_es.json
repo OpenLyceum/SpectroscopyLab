@@ -105,7 +105,7 @@
       "oxygen18": "Todos los ¹⁶O → ¹⁸O",
       "chlorine37": "³⁵Cl → ³⁷Cl"
     },
-    "lineWidth": "Anchura de línea",
+    "lineWidth": "Anchura de línea (HWHM): {{value}} cm⁻¹",
     "showModes": "Modos normales",
     "showRegions": "Regiones de grupos",
     "regions": {
@@ -134,7 +134,12 @@
     "bandConstants": "Origen de banda ν₀ = {{origin}} cm⁻¹ → k = {{k}} N/m",
     "fineHint": "Sin rama Q: ΔJ = 0 está prohibido. Haga clic en una línea para ampliarla.",
     "isotopologueHint": "Cada línea tiene justo debajo una compañera más débil de {{minor}} ({{percent}} %).",
-    "lineZoom": "Ampliación: {{width}} cm⁻¹ alrededor de la línea"
+    "lineZoom": "Ampliación: {{width}} cm⁻¹ alrededor de la línea",
+    "lineWidthName": "Anchura de línea",
+    "outOfPlane": "flexión {{bond}} fuera del plano",
+    "torsion": "torsión alrededor de {{bond}}",
+    "otherMode": "deformación del esqueleto",
+    "veryWeak": "Muy débil: el dipolo apenas cambia"
   },
   "nmr": {
     "shiftAxis": "Desplazamiento químico δ (ppm)",
@@ -180,7 +185,10 @@
     "carbonFrequency": "¹³C a {{value}} MHz",
     "carbonRow": "{{label}}   δ {{shift}}   {{type}}   ×{{count}}",
     "carbonCoupling": "¹J(C–H) = {{j}} Hz",
-    "quaternary": "sin H: línea débil, ausente en DEPT"
+    "quaternary": "sin H: línea débil, ausente en DEPT",
+    "signalsRange": "Señales {{first}}–{{last}} de {{total}}",
+    "previousSignals": "Señales anteriores",
+    "nextSignals": "Más señales"
   },
   "uvVis": {
     "wavelengthAxis": "Longitud de onda (nm)",
@@ -214,7 +222,8 @@
     "transmittanceReadout": "T = 10⁻ᴬ = {{value}} %",
     "strayLight": "Un 0,1 % de luz parásita limita las lecturas a A ≈ 3.",
     "concentrationAxis": "c (µmol/L)",
-    "peakAbsorbanceAxis": "A(λmax)"
+    "peakAbsorbanceAxis": "A(λmax)",
+    "calibrationExcluded": "E = {{a}} + {{b}}·Δx eV, ajustado a los acenos, sin esta molécula"
   },
   "unknowns": {
     "question": "¿Qué molécula es?",
@@ -240,14 +249,16 @@
       "screenSummary": {
         "playArea": "El área de juego muestra una molécula en 3D y su espectro de transmitancia infrarroja. Cada mínimo es un modo normal de vibración.",
         "controlArea": "El área de control elige la molécula, sustituye isótopos, ajusta el ancho de línea y muestra las barras de los modos normales y las regiones de grupos funcionales. Para el cloruro de hidrógeno también muestra la estructura fina rotacional del gas, con un control de temperatura.",
-        "interactionHint": "Enfoca el espectro y usa las flechas para recorrer los picos; la molécula vibra en el modo seleccionado."
+        "interactionHint": "Enfoca el espectro y usa las flechas para recorrer los picos; la molécula vibra en el modo seleccionado. Activa Modos normales para recorrer también los modos inactivos en IR."
       },
       "currentDetails": "{{molecule}}: {{count}} modos normales. {{selection}}",
       "noSelection": "No hay ningún pico seleccionado.",
       "peak": "{{mode}} a {{wavenumber}} números de onda, {{intensity}} kilómetros por mol.",
       "spectrum": "Espectro infrarrojo",
       "spectrumHelp": "Haz clic en un mínimo o usa las flechas para elegir una vibración.",
-      "fineSpectrum": "Espectro de rotación-vibración de alta resolución"
+      "fineSpectrum": "Espectro de rotación-vibración de alta resolución",
+      "lineWidthValue": "{{value}} números de onda",
+      "temperatureValue": "{{value}} kelvins"
     },
     "nmr": {
       "screenSummary": {
@@ -274,7 +285,9 @@
       "orbital": "Orbital {{number}} de {{count}}, {{occupancy}} electrones{{role}}.",
       "levels": "Niveles de energía π",
       "levelsHelp": "Usa las flechas para elegir el orbital dibujado en la molécula.",
-      "quantitativeDetails": "A {{concentration}} micromoles por litro en una celda de {{pathLength}} centímetros, el espectrómetro lee una absorbancia de {{absorbance}} en el máximo."
+      "quantitativeDetails": "A {{concentration}} micromoles por litro en una celda de {{pathLength}} centímetros, el espectrómetro lee una absorbancia de {{absorbance}} en el máximo.",
+      "concentrationValue": "{{value}} micromoles por litro",
+      "pathLengthValue": "{{value}} centímetros"
     },
     "unknowns": {
       "screenSummary": {
@@ -294,7 +307,19 @@
         "chooseCandidateDescription": "Pulse Espacio o Intro sobre una molécula para enviar su respuesta.",
         "newRound": "Iniciar otra ronda",
         "newRoundDescription": "Pulse Espacio o Intro en el botón de nueva incógnita para iniciar otra ronda."
-      }
+      },
+      "irBands": "Mínimos, en números de onda: {{bands}}.",
+      "irBand": "{{wavenumber}} {{strength}}",
+      "strong": "fuerte",
+      "medium": "medio",
+      "weak": "débil",
+      "protonSignals": "Señales, además de la referencia TMS a 0 ppm: {{signals}}.",
+      "protonSignal": "{{count}}H a {{shift}} ppm, {{multiplicity}}",
+      "broadSignal": "ancha",
+      "carbonSignals": "{{count}} líneas, además de la referencia TMS a 0 ppm: {{lines}}.",
+      "carbonSignal": "{{shift}} ppm, altura relativa {{height}} por ciento",
+      "ionPeaks": "Picos del ion molecular: {{peaks}}.",
+      "ionPeak": "masa {{mz}}, {{relative}} por ciento"
     }
   },
   "preferences": {

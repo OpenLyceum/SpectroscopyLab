@@ -30,11 +30,17 @@ import { disposeSubtree } from "../../common/view/disposeSubtree.js";
 import { MoleculeThumbnailNode } from "../../common/view/MoleculeThumbnailNode.js";
 import { moleculeName } from "../../common/view/moleculeName.js";
 import { SpectrumChartNode } from "../../common/view/SpectrumChartNode.js";
-import { lookupStringProperty, StringManager } from "../../i18n/StringManager.js";
+import { allStringProperties, lookupStringProperty, StringManager } from "../../i18n/StringManager.js";
 import SpectroscopyLabColors from "../../SpectroscopyLabColors.js";
 import { SCREEN_VIEW_MARGIN } from "../../SpectroscopyLabConstants.js";
 import { degreeOfUnsaturation, formulaText, molecularIonCluster } from "../model/MolecularFormula.js";
-import { GuessResult, LEVEL_COUNT, type UnknownsModel } from "../model/UnknownsModel.js";
+import { GuessResult, LEVEL_COUNT, type Unknown, type UnknownsModel } from "../model/UnknownsModel.js";
+import {
+  describeCarbonNMR,
+  describeFormulaClues,
+  describeInfrared,
+  describeProtonNMR,
+} from "./UnknownsDescriptions.js";
 import { UnknownsScreenSummaryContent } from "./UnknownsScreenSummaryContent.js";
 
 const THUMB_WIDTH: number = UNKNOWNS_SCREEN_VIEW_SETTINGS.THUMB_WIDTH;
@@ -268,16 +274,19 @@ export class UnknownsScreenView extends ScreenView {
       "horizontal",
     );
     const newButton = pushButton(strings.newUnknownStringProperty, () => model.newUnknown());
+    const clues = new VBox({
+      // An element of its own, so the paragraph may be empty while a molecule loads.
+      tagName: "div",
+      align: "left",
+      spacing: UNKNOWNS_SCREEN_VIEW_SETTINGS.INFO_PANEL_ITEM_1_SPACING,
+      children: [formulaLine, unsaturationLine, ionGroup],
+    });
     const infoPanel = new SpectroscopyLabPanel(
       new HBox({
         spacing: UNKNOWNS_SCREEN_VIEW_SETTINGS.INFO_PANEL_SPACING,
         align: "top",
         children: [
-          new VBox({
-            align: "left",
-            spacing: UNKNOWNS_SCREEN_VIEW_SETTINGS.INFO_PANEL_ITEM_1_SPACING,
-            children: [formulaLine, unsaturationLine, ionGroup],
-          }),
+          clues,
           new VBox({
             align: "left",
             spacing: UNKNOWNS_SCREEN_VIEW_SETTINGS.INFO_PANEL_ITEM_2_SPACING,
@@ -359,6 +368,22 @@ export class UnknownsScreenView extends ScreenView {
     const empty: SampledCurve = lorentzianSum([], 0, 1, 2, 1);
     const curve = (pick: (u: NonNullable<UnknownsModel["unknownProperty"]["value"]>) => SampledCurve) =>
       new DerivedProperty([model.unknownProperty], (unknown) => (unknown ? pick(unknown) : empty));
+    // The spectra in words, kept in the current language.
+    const described = (describe: (unknown: Unknown | null) => string) =>
+      DerivedProperty.deriveAny(
+        [
+          model.unknownProperty,
+          ...allStringProperties(a11y),
+          ...allStringProperties(strings),
+          ...allStringProperties(nmrStrings.multiplicities),
+        ],
+        () => describe(model.unknownProperty.value),
+      );
+    const irDescriptionProperty = described(describeInfrared);
+    const nmrDescriptionProperty = described(describeProtonNMR);
+    const carbonDescriptionProperty = described(describeCarbonNMR);
+    const formulaCluesProperty = described(describeFormulaClues);
+    clues.accessibleParagraph = formulaCluesProperty;
     const irCurve = curve((u) => u.irSpectrum);
     const nmrCurve = curve((u) => u.nmrSpectrum);
     const nmrIntegral = curve((u) => u.nmrIntegral);
@@ -386,7 +411,7 @@ export class UnknownsScreenView extends ScreenView {
       selectedXProperty: noSelectionProperty,
       tagName: "div",
       accessibleName: strings.irTitleStringProperty,
-      accessibleParagraph: a11y.irDescriptionStringProperty,
+      accessibleParagraph: irDescriptionProperty,
     });
     const nmrChart = new SpectrumChartNode({
       ...chartOptions,
@@ -406,7 +431,7 @@ export class UnknownsScreenView extends ScreenView {
       selectedXProperty: noSelectionProperty,
       tagName: "div",
       accessibleName: strings.nmrTitleStringProperty,
-      accessibleParagraph: a11y.nmrDescriptionStringProperty,
+      accessibleParagraph: nmrDescriptionProperty,
     });
     const carbonChart = new SpectrumChartNode({
       ...chartOptions,
@@ -424,7 +449,7 @@ export class UnknownsScreenView extends ScreenView {
       selectedXProperty: noSelectionProperty,
       tagName: "div",
       accessibleName: strings.carbonTitleStringProperty,
-      accessibleParagraph: a11y.carbonDescriptionStringProperty,
+      accessibleParagraph: carbonDescriptionProperty,
     });
     const nucleusListener = (nucleus: NucleusValue) => {
       nmrChart.visible = nucleus === Nucleus.PROTON;
@@ -478,7 +503,7 @@ export class UnknownsScreenView extends ScreenView {
 
     this.children = [candidatesGroup, infoPanel, spectra, resetAllButton];
     this.addChild(
-      new Node({ pdomOrder: [irChart, nucleusRadio, nmrChart, carbonChart, infoPanel, grid, resetAllButton] }),
+      new Node({ pdomOrder: [clues, irChart, nucleusRadio, nmrChart, carbonChart, infoPanel, grid, resetAllButton] }),
     );
 
     this.disposeUnknownsScreenView = () => {
@@ -487,6 +512,10 @@ export class UnknownsScreenView extends ScreenView {
       resultMultilink.dispose();
       infoMultilink.dispose();
       infoPanel.boundsProperty.unlink(anchorInfoPanel);
+      irDescriptionProperty.dispose();
+      nmrDescriptionProperty.dispose();
+      carbonDescriptionProperty.dispose();
+      formulaCluesProperty.dispose();
       irCurve.dispose();
       nmrCurve.dispose();
       nmrIntegral.dispose();

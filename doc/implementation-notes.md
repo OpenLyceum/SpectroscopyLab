@@ -107,7 +107,15 @@ minimum, adds 1 ppm beyond its outer components and uses coarser ticks for wider
 
 Every focusable element has an accessible name. The viewer, the IR/NMR charts and the energy
 diagram announce what they select via `addAccessibleResponse`. Each screen summary's current
-details is a `DerivedProperty` over the model and the locale strings.
+details is a `DerivedProperty` over the model and the locale strings. Strings change one at a time on
+a locale switch, so a derived text depends on every string of the groups it reads
+(`allStringProperties()` in `StringManager.ts`), not only on its own pattern.
+
+The Infrared and UV-Vis info panels and the Unknowns clues carry an accessible paragraph with the
+same content as their drawn text; `UnknownsDescriptions.ts` lists the IR dips, NMR signals and ion
+peaks so the game can be solved without seeing the plots. A node whose paragraph can be empty needs
+its own `tagName`: SceneryStack asserts when a paragraph-only node loses its last element.
+`MoleculeViewerNode` handles atom picks (and the help dialog lists them) only with `atomPicking`.
 
 Each screen registers a two-column `*KeyboardHelpContent`:
 - `UVVisKeyboardHelpContent` includes `SliderControlsKeyboardHelpSection` (for the concentration

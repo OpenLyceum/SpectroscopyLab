@@ -3,7 +3,14 @@ import { Range } from "scenerystack/dot";
 import { NMR_SPECTRUM_SETTINGS } from "../../../SpectroscopyLabConstants.js";
 import type { MoleculeGraph } from "../MoleculeGraph.js";
 import { lorentzianSum, type SampledCurve, type StickPeak } from "../SpectrumCurve.js";
-import { type CarbonEnvironment, type CarbonLine, PROTON_TO_CARBON_FREQUENCY } from "./CarbonSpectrum.js";
+import {
+  type CarbonEnvironment,
+  type CarbonLine,
+  CarbonSpectrumType,
+  type CarbonSpectrumTypeValue,
+  carbonLines,
+  PROTON_TO_CARBON_FREQUENCY,
+} from "./CarbonSpectrum.js";
 import type { ProtonEnvironment } from "./ProtonSpectrum.js";
 import { type ResolvedLine, resolvedLines } from "./SpinSystem.js";
 
@@ -29,6 +36,14 @@ const BROAD_HALF_WIDTH_HZ: number = NMR_SPECTRUM_SETTINGS.BROAD_HALF_WIDTH_HZ;
 const CARBON_HALF_WIDTH_HZ: number = NMR_SPECTRUM_SETTINGS.CARBON_HALF_WIDTH_HZ;
 /** Leave at least this margin beyond the carbon lines, ppm. */
 const CARBON_WINDOW_MARGIN = 1;
+/** Si(CH₃)₄, the ¹³C reference: a methyl carbon, so DEPT and coupling treat it like any other CH₃. */
+const TMS_CARBON: CarbonEnvironment = {
+  label: "TMS",
+  atoms: [0],
+  shift: 0,
+  hydrogens: 3,
+  oneBondCoupling: NMR_SPECTRUM_SETTINGS.TMS_ONE_BOND_COUPLING,
+};
 const SPECTRUM_SAMPLES: number = NMR_SPECTRUM_SETTINGS.SPECTRUM_SAMPLES;
 const ZOOM_SAMPLES: number = NMR_SPECTRUM_SETTINGS.ZOOM_SAMPLES;
 /** The tallest line is drawn at this height; the integral trace tops out at INTEGRAL_HEIGHT. */
@@ -129,15 +144,18 @@ export function zoomSpectrum(
   return normalize(lorentzianSum(sticks, ZOOM_RANGE.min, ZOOM_RANGE.max, ZOOM_SAMPLES, halfWidth), PEAK_HEIGHT);
 }
 
-/** The ¹³C spectrum: signed heights (DEPT-135), tallest |height| = 1. */
-export function carbonSpectrum(lines: readonly CarbonLine[], field: number, tms: boolean): SampledCurve {
-  const sticks: StickPeak[] = lines.map((line) => ({ position: line.position, height: line.height }));
-  if (tms) {
-    sticks.push({ position: 0, height: 1 });
-  }
+/** The ¹³C spectrum: signed heights (DEPT-135), tallest |height| = 1. `type` edits the TMS line too. */
+export function carbonSpectrum(
+  lines: readonly CarbonLine[],
+  field: number,
+  tms: boolean,
+  type: CarbonSpectrumTypeValue = CarbonSpectrumType.DECOUPLED,
+): SampledCurve {
+  const plotted = tms ? [...lines, ...carbonLines([TMS_CARBON], type, field)] : lines;
+  const sticks: StickPeak[] = plotted.map((line) => ({ position: line.position, height: line.height }));
   const range = new Range(
-    Math.min(CARBON_SHIFT_RANGE.min, ...lines.map((line) => line.position - CARBON_WINDOW_MARGIN)),
-    Math.max(CARBON_SHIFT_RANGE.max, ...lines.map((line) => line.position + CARBON_WINDOW_MARGIN)),
+    Math.min(CARBON_SHIFT_RANGE.min, ...plotted.map((line) => line.position - CARBON_WINDOW_MARGIN)),
+    Math.max(CARBON_SHIFT_RANGE.max, ...plotted.map((line) => line.position + CARBON_WINDOW_MARGIN)),
   );
   const spacing = range.getLength() / (SPECTRUM_SAMPLES - 1);
   const width = Math.max(CARBON_HALF_WIDTH_HZ / (field / PROTON_TO_CARBON_FREQUENCY), 1.2 * spacing);

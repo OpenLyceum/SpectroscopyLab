@@ -16,7 +16,12 @@ import { NMR_MODEL_SETTINGS } from "../../SpectroscopyLabConstants.js";
 import { BooleanProperty, DerivedProperty, NumberProperty, Property, type TReadOnlyProperty } from "scenerystack/axon";
 import type { Range } from "scenerystack/dot";
 import type { TModel } from "scenerystack/joist";
-import { hasMoleculeData, loadMolecule } from "../../common/model/library/SpectroscopyLibrary.js";
+import {
+  hasMoleculeData,
+  loadMolecule,
+  MoleculeFamily,
+  type MoleculeFamilyValue,
+} from "../../common/model/library/SpectroscopyLibrary.js";
 import { MoleculeChooser } from "../../common/model/MoleculeChooser.js";
 import { MoleculeGraph } from "../../common/model/MoleculeGraph.js";
 import { MoleculeViewModel } from "../../common/model/MoleculeViewModel.js";
@@ -47,8 +52,17 @@ import type { SampledCurve } from "../../common/model/SpectrumCurve.js";
 
 const DEFAULT_FIELD: number = NMR_MODEL_SETTINGS.DEFAULT_FIELD;
 
-/** Molecules the screen offers: any with hydrogen except HCl (no C–H, no meaningful ¹H spectrum). */
+/**
+ * Molecules the screen offers: any with hydrogen except HCl (no C–H, no meaningful ¹H spectrum)
+ * and the families the shift rules do not cover. Fused rings have ring currents the single-ring
+ * increments miss, and the drawn double bonds of azulene and the cyanines split atoms that
+ * resonance makes equivalent.
+ */
 const NMR_EXCLUDED = new Set(["hydrogen-chloride"]);
+const NMR_EXCLUDED_FAMILIES: ReadonlySet<MoleculeFamilyValue> = new Set([
+  MoleculeFamily.ACENES,
+  MoleculeFamily.CYANINES,
+]);
 const INITIAL_MOLECULE = "ethanol";
 
 export class NMRModel implements TModel {
@@ -92,7 +106,11 @@ export class NMRModel implements TModel {
   public constructor() {
     this.chooser = new MoleculeChooser(
       INITIAL_MOLECULE,
-      (entry) => hasMoleculeData(entry.id) && entry.formula.includes("H") && !NMR_EXCLUDED.has(entry.id),
+      (entry) =>
+        hasMoleculeData(entry.id) &&
+        entry.formula.includes("H") &&
+        !NMR_EXCLUDED.has(entry.id) &&
+        !NMR_EXCLUDED_FAMILIES.has(entry.family),
     );
     this.nucleusProperty = new Property<NucleusValue>(Nucleus.PROTON);
     this.fieldProperty = new NumberProperty(DEFAULT_FIELD, { range: FIELD_RANGE });
@@ -139,8 +157,8 @@ export class NMRModel implements TModel {
       (environments, type, field) => carbonLines(environments, type, field),
     );
     this.carbonSpectrumProperty = new DerivedProperty(
-      [this.carbonLinesProperty, this.fieldProperty, this.showTmsProperty],
-      (lines, field, tms) => carbonSpectrum(lines, field, tms),
+      [this.carbonLinesProperty, this.fieldProperty, this.showTmsProperty, this.carbonSpectrumTypeProperty],
+      carbonSpectrum,
     );
     this.carbonZoomProperty = new DerivedProperty(
       [this.carbonLinesProperty, this.carbonEnvironmentsProperty, this.selectedSignalProperty, this.fieldProperty],
@@ -153,25 +171,7 @@ export class NMRModel implements TModel {
       sampledRange(curve, CARBON_ZOOM_RANGE),
     );
 
-    this.chooser.moleculeIdProperty.link((id) => {
-      this.selectedSignalProperty.value = null;
-      this.viewer.loadErrorProperty.value = false;
-      const generation = ++this.loadGeneration;
-      loadMolecule(id).then(
-        (molecule) => {
-          if (!this.disposed && generation === this.loadGeneration && this.chooser.moleculeIdProperty.value === id) {
-            this.viewer.moleculeProperty.value = molecule;
-            this.updateLabels();
-          }
-        },
-        () => {
-          if (!this.disposed && generation === this.loadGeneration && this.chooser.moleculeIdProperty.value === id) {
-            this.viewer.moleculeProperty.value = null;
-            this.viewer.loadErrorProperty.value = true;
-          }
-        },
-      );
-    });
+    this.chooser.moleculeIdProperty.link((id) => this.load(id));
     const clearAndRelabel = () => {
       this.selectedSignalProperty.value = null;
       this.updateLabels();
@@ -185,6 +185,26 @@ export class NMRModel implements TModel {
       this.viewer.highlightedAtomsProperty.value = this.selectedSignal?.atoms ?? [];
     });
     this.viewer.atomPickedEmitter.addListener(this.onAtomPicked);
+  }
+
+  private load(id: string): void {
+    this.selectedSignalProperty.value = null;
+    this.viewer.loadErrorProperty.value = false;
+    const generation = ++this.loadGeneration;
+    loadMolecule(id).then(
+      (molecule) => {
+        if (!this.disposed && generation === this.loadGeneration && this.chooser.moleculeIdProperty.value === id) {
+          this.viewer.moleculeProperty.value = molecule;
+          this.updateLabels();
+        }
+      },
+      () => {
+        if (!this.disposed && generation === this.loadGeneration && this.chooser.moleculeIdProperty.value === id) {
+          this.viewer.moleculeProperty.value = null;
+          this.viewer.loadErrorProperty.value = true;
+        }
+      },
+    );
   }
 
   public get isCarbon(): boolean {
@@ -269,8 +289,14 @@ export class NMRModel implements TModel {
     this.secondOrderProperty.reset();
     this.carbonSpectrumTypeProperty.reset();
     this.selectedSignalProperty.reset();
+    const generation = this.loadGeneration;
+    const missing = this.viewer.loadErrorProperty.value || !this.viewer.molecule;
     this.chooser.reset();
     this.viewer.reset();
+    if (missing && generation === this.loadGeneration) {
+      // The molecule did not change, so nothing else would retry a load that failed.
+      this.load(this.chooser.moleculeIdProperty.value);
+    }
     this.updateLabels();
   }
 

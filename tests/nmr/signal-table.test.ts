@@ -24,4 +24,27 @@ describe("Signal table", () => {
     rows.dispose();
     selected.dispose();
   });
+
+  it("scrolls a long list to the selected signal and keeps focusable rows on real signals", () => {
+    const rows = new Property(Array.from({ length: 14 }, (_, i) => ({ main: `signal ${i + 1}`, detail: "" })));
+    const selected = new Property<number | null>(null);
+    const table = new SignalTableNode(rows, selected, 220);
+    const names = () =>
+      table.children.filter((child) => child.tagName === "button" && child.visible).map((c) => c.accessibleName);
+    expect(names()[0]).toContain("signal 1.");
+    selected.value = 9;
+    expect(names()).toHaveLength(8);
+    expect(names().at(-1)).toContain("signal 10.");
+    selected.value = 13;
+    expect(names().at(-1)).toContain("signal 14.");
+    selected.value = 0;
+    expect(names()[0]).toContain("signal 1.");
+    selected.value = 13;
+    rows.value = rows.value.slice(0, 3);
+    selected.value = null;
+    expect(names()).toHaveLength(3);
+    table.dispose();
+    rows.dispose();
+    selected.dispose();
+  });
 });

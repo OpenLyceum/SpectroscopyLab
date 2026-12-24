@@ -20,7 +20,7 @@ import {
 export class NMRKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
   public constructor() {
     super(
-      [createViewerKeyboardHelpSection(), createSpectrumKeyboardHelpSection()],
+      [createViewerKeyboardHelpSection(true), createSpectrumKeyboardHelpSection()],
       [
         new ComboBoxKeyboardHelpSection(),
         new SliderControlsKeyboardHelpSection(),

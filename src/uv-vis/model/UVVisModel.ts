@@ -103,6 +103,9 @@ const DEFAULT_PATH_LENGTH = 1;
 const STRAY_LIGHT: number = UV_VIS_MODEL_SETTINGS.STRAY_LIGHT;
 const CALIBRATION_SAMPLES: number = UV_VIS_MODEL_SETTINGS.CALIBRATION_SAMPLES;
 
+/** Molecules left out of their family's fit: azulene is not an acene and its S₁ band is not their p band. */
+export const CALIBRATION_EXCLUDED: ReadonlySet<string> = new Set(["azulene"]);
+
 /** E (eV) = a + b·Δx per family, least-squares over the family's measured maxima (azulene excluded). */
 export const HUECKEL_CALIBRATION: Partial<Record<MoleculeFamilyValue, { readonly a: number; readonly b: number }>> = {
   [MoleculeFamily.POLYENES]: { a: 2.358, b: 2.552 },
@@ -237,27 +240,29 @@ export class UVVisModel implements TModel {
       (epsilon, b, maximum) => calibrationCurve(epsilon ?? 0, b, maximum, false),
     );
 
-    this.chooser.moleculeIdProperty.link((id) => {
-      this.viewer.loadErrorProperty.value = false;
-      const generation = ++this.loadGeneration;
-      loadMolecule(id).then(
-        (molecule) => {
-          if (!this.disposed && generation === this.loadGeneration && this.chooser.moleculeIdProperty.value === id) {
-            this.viewer.moleculeProperty.value = molecule;
-            this.selectHomo();
-          }
-        },
-        () => {
-          if (!this.disposed && generation === this.loadGeneration && this.chooser.moleculeIdProperty.value === id) {
-            this.viewer.moleculeProperty.value = null;
-            this.viewer.loadErrorProperty.value = true;
-          }
-        },
-      );
-    });
+    this.chooser.moleculeIdProperty.link((id) => this.load(id));
     this.electronicModelProperty.lazyLink(() => this.selectHomo());
     this.selectedOrbitalProperty.link(() => this.updateLobes());
     this.predictionProperty.lazyLink(() => this.updateLobes());
+  }
+
+  private load(id: string): void {
+    this.viewer.loadErrorProperty.value = false;
+    const generation = ++this.loadGeneration;
+    loadMolecule(id).then(
+      (molecule) => {
+        if (!this.disposed && generation === this.loadGeneration && this.chooser.moleculeIdProperty.value === id) {
+          this.viewer.moleculeProperty.value = molecule;
+          this.selectHomo();
+        }
+      },
+      () => {
+        if (!this.disposed && generation === this.loadGeneration && this.chooser.moleculeIdProperty.value === id) {
+          this.viewer.moleculeProperty.value = null;
+          this.viewer.loadErrorProperty.value = true;
+        }
+      },
+    );
   }
 
   /** Shows the HOMO, the orbital the absorbed photon empties. */
@@ -279,8 +284,14 @@ export class UVVisModel implements TModel {
     this.quantitativeProperty.reset();
     this.concentrationFractionProperty.reset();
     this.pathLengthProperty.reset();
+    const generation = this.loadGeneration;
+    const missing = this.viewer.loadErrorProperty.value || !this.viewer.molecule;
     this.chooser.reset();
     this.viewer.reset();
+    if (missing && generation === this.loadGeneration) {
+      // The molecule did not change, so nothing else would retry a load that failed.
+      this.load(this.chooser.moleculeIdProperty.value);
+    }
     this.selectHomo();
   }
 

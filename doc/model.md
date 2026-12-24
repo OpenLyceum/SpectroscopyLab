@@ -47,7 +47,14 @@ quantum chemistry, and that is computed offline. The data pipeline and code stru
 4. Spectrum: unit-height Lorentzians (HWHM 2–40 cm⁻¹) weighted by relative intensity, scaled so
    the strongest band reaches absorbance 1.3, then T = 100·10^(−A) (Beer–Lambert).
 5. Mode names ("C=O stretch", "H–C–H bend"): a crude potential-energy distribution, k_s·n·Δr² per
-   bond (k_s = 5 mdyn/Å per bond order n) against k_b·Δθ² per angle (k_b = 0.7 mdyn·Å/rad²).
+   bond (k_s = 5 mdyn/Å per bond order n) against k_b·Δθ² per angle (k_b = 0.7 mdyn·Å/rad²; a linear
+   angle is measured by its perpendicular displacement), 0.4·Δγ² per out-of-plane angle at a planar
+   atom, and k_t·Δφ² per bond for the mean change of its dihedrals (k_t = 0.1 single, 0.25 aromatic,
+   0.6 double). A mode that none of these describes is called a skeletal deformation.
+6. Selection: a click picks the nearest mode (the stronger of two within one pixel). Modes below 1 %
+   of the strongest can be selected only while "Normal modes" is on, which marks every mode with at
+   least a short stick. A mode below 10⁻³ km/mol, the numerical error of the dipole derivatives, is
+   reported as IR-inactive; one below 0.5 km/mol as very weak.
 
 Isotopes change only masses: the Hessian is the same Born–Oppenheimer surface, which is why a
 D₂O shake moves the O–H stretch from ~3650 to ~2700 cm⁻¹ (ratio ≈ 1/√2), renames it O–D, and leaves C–H alone.
@@ -73,6 +80,10 @@ R(J) = ν₀ + F₁(J+1) − F₀(J), P(J) = ν₀ + F₁(J−1) − F₀(J), F_
 - Readouts: r from B, and the harmonic force constant k = μ(2πcν₀)².
 
 ## ¹H NMR
+
+The NMR screen offers the molecules these rules cover. It leaves out the acenes and azulene (no
+ring-current increments for fused rings) and azulene and the cyanines (the drawn double bonds split
+atoms that resonance makes equivalent).
 
 - **Shifts** (`ChemicalShiftRules.ts`): sp³ C–H base values (CH₃ 0.86, CH₂ 1.25, CH 1.50 ppm)
   plus α increments (O 2.4, ester O 2.85, N 1.45, Cl 2.3, C=O 1.25, CO₂R/CONR₂ 1.15, aryl 1.45,
@@ -122,7 +133,8 @@ R(J) = ν₀ + F₁(J+1) − F₀(J), P(J) = ν₀ + F₁(J−1) − F₀(J), F_
 - **Spectrum types:** ¹H-decoupled singlets (quaternary carbons drawn at 0.35 height: little NOE,
   long T₁); DEPT-135 (CH, CH₃ up; CH₂ down; C absent); DEPT-90 (CH only); ¹H-coupled, each carbon
   split n + 1 by its own hydrogens with ¹J = 125 (sp³), 156 (alkene), 159 (aromatic), 172
-  (aldehyde) Hz, long-range couplings ignored. ¹³C is observed at the ¹H frequency / 3.9767.
+  (aldehyde) Hz, long-range couplings ignored. ¹³C is observed at the ¹H frequency / 3.9767. The TMS
+  line is a CH₃ like any other: absent from DEPT-90, a quartet (¹J = 118 Hz) without decoupling.
 - **Plot windows:** the full spectrum retains at least −5…225 ppm and expands to include every
   computed component with 1 ppm margin. The selected carbon zoom retains at least ±6 ppm and
   expands symmetrically for that signal's complete multiplet, also with 1 ppm margin. Both the
@@ -136,7 +148,8 @@ R(J) = ν₀ + F₁(J+1) − F₀(J), P(J) = ν₀ + F₁(J−1) − F₀(J), F_
 - **Hückel:** matrix with hᵢ on the diagonal (C 0, N 1) and kᵢⱼ between bonded atoms (1). Energies
   E = α + xβ (β < 0) are shown as E − α in units of |β|. The HOMO→LUMO gap Δx is converted to
   energy with E = a + b·Δx, fitted by least squares within each family (polyenes, acenes and
-  benzene, cyanines); tests re-derive a and b. One |β| cannot fit all families: plain Hückel
+  benzene, cyanines); tests re-derive a and b. Azulene uses the acene line but is not part of its fit,
+  and the screen says so. One |β| cannot fit all families: plain Hückel
   ignores bond alternation and electron repulsion.
 - **Particle in a box** (Kuhn): L = (Nπ atoms + 1) × 1.39 Å, Eₙ = n²h²/(8mL²),
   λ = 8mcL²/(h(N + 1)) for N π electrons, with no fitted constants. The orbital coefficients are

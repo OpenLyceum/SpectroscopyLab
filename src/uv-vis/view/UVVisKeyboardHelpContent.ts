@@ -20,7 +20,7 @@ import {
 export class UVVisKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
   public constructor() {
     super(
-      [createViewerKeyboardHelpSection(), createEnergyLevelsKeyboardHelpSection()],
+      [createViewerKeyboardHelpSection(false), createEnergyLevelsKeyboardHelpSection()],
       [
         new ComboBoxKeyboardHelpSection(),
         new SliderControlsKeyboardHelpSection(),

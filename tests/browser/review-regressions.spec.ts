@@ -19,6 +19,16 @@ type SimulationWindow = {
   };
 };
 
+/** Every page error fails its test: SceneryStack assertions surface only there. */
+const pageErrors: string[] = [];
+test.beforeEach(({ page }) => {
+  pageErrors.length = 0;
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+});
+test.afterEach(() => {
+  expect(pageErrors).toEqual([]);
+});
+
 async function ready(page: Page, screen: number) {
   await page.goto(`/?screens=${screen}&ea`);
   await page.getByRole("button", { name: "Reset All", exact: true }).waitFor();
@@ -328,4 +338,129 @@ test("Unknowns language switches update candidate names and clues while preservi
     });
     expect(state).toEqual({ id, score: 0, rounds: step >= 2 ? 1 : 0 });
   }
+});
+
+function setLocale(page: Page, locale: string) {
+  return page.evaluate((value) => {
+    (window as unknown as SimulationWindow).phet.joist.localeProperty.value = value as "en" | "fr" | "es";
+  }, locale);
+}
+
+function selectMolecule(page: Page, id: string) {
+  return page
+    .evaluate((value) => {
+      const model = (window as unknown as SimulationWindow).phet.joist.sim.selectedScreenProperty.value.model;
+      (model as InfraredModel | NMRModel | UVVisModel).chooser.select(value);
+    }, id)
+    .then(() =>
+      page.waitForFunction((value) => {
+        const model = (window as unknown as SimulationWindow).phet.joist.sim.selectedScreenProperty.value.model;
+        return (model as InfraredModel | NMRModel | UVVisModel).viewer.molecule?.id === value;
+      }, id),
+    );
+}
+
+/** Every paragraph of the accessible document, as a screen reader would meet it. */
+function paragraphs(page: Page) {
+  return page.locator("p").allTextContents();
+}
+
+for (const { screen, molecule, english, french, spanish } of [
+  {
+    screen: 1,
+    molecule: "ethanol",
+    english: ["ethanol: 21 normal modes. No peak"],
+    french: ["éthanol : 21 modes normaux. Aucun pic", "éthanol. 21 modes normaux"],
+    spanish: ["etanol: 21 modos normales. No hay", "etanol. 21 modos normales"],
+  },
+  {
+    screen: 2,
+    molecule: "2-propanol",
+    english: ["2-propanol: 3 signals"],
+    french: ["propan-2-ol : 3 signaux"],
+    spanish: ["2-propanol: 3 señales"],
+  },
+  {
+    screen: 3,
+    molecule: "azulene",
+    english: ["azulene, Hückel model", "HOMO", "not to this molecule"],
+    french: ["azulène, modèle Hückel", ", HO.", "sans cette molécule"],
+    spanish: ["azuleno, modelo Hückel", "sin esta molécula"],
+  },
+]) {
+  test(`screen ${screen} descriptions follow every language switch`, async ({ page }) => {
+    await ready(page, screen);
+    await selectMolecule(page, molecule);
+    for (const [locale, texts] of [
+      ["en", english],
+      ["fr", french],
+      ["es", spanish],
+      ["fr", french],
+      ["en", english],
+    ] as const) {
+      await setLocale(page, locale);
+      for (const text of texts) {
+        await expect.poll(async () => (await paragraphs(page)).join("\n")).toContain(text);
+      }
+    }
+  });
+}
+
+test("sliders speak their units and HCl's constants are in the accessible document", async ({ page }) => {
+  await ready(page, 1);
+  await expect(page.getByRole("slider", { name: "Line width" })).toHaveAttribute(
+    "aria-valuetext",
+    /^10 wavenumbers\s*$/,
+  );
+  await selectMolecule(page, "hydrogen-chloride");
+  await page.getByRole("checkbox", { name: /Rotational fine structure/ }).press("Space");
+  await expect(page.getByRole("slider", { name: "Temperature" })).toHaveAttribute("aria-valuetext", /^298 kelvins\s*$/);
+  await expect.poll(async () => (await paragraphs(page)).join("\n")).toMatch(/B₀ = [\d.]+ cm⁻¹/);
+
+  await ready(page, 3);
+  await page.getByRole("checkbox", { name: "Beer–Lambert (absolute absorbance)", exact: true }).press("Space");
+  const concentration = page.getByRole("slider", { name: "Concentration" });
+  await expect(concentration).toHaveAttribute("aria-valuetext", /^\d+(\.\d)? micromoles per litre\s*$/);
+  const before = await concentration.getAttribute("aria-valuetext");
+  await concentration.press("ArrowRight");
+  await expect(concentration).not.toHaveAttribute("aria-valuetext", before!);
+  await expect(page.getByRole("slider", { name: "Path length" })).toHaveAttribute(
+    "aria-valuetext",
+    /^1\.0 centimetres\s*$/,
+  );
+  await expect.poll(async () => (await paragraphs(page)).join("\n")).toContain("ε = 21000");
+});
+
+test("the unknown's spectra and formula clues are described in words", async ({ page }) => {
+  await ready(page, 4);
+  await expect
+    .poll(async () => (await paragraphs(page)).join("\n"))
+    .toMatch(/Dips, in wavenumbers: \d+ (strong|medium|weak)/);
+  await expect.poll(async () => (await paragraphs(page)).join("\n")).toMatch(/Signals, besides .* ppm, /);
+  await expect.poll(async () => (await paragraphs(page)).join("\n")).toContain("Molecular ion peaks: mass");
+  // The descriptions survive the empty state between rounds and follow the new unknown.
+  await page.getByRole("radio", { name: "3", exact: true }).press("Space");
+  await expect.poll(async () => (await paragraphs(page)).join("\n")).toContain("Degree of unsaturation: 4");
+});
+
+test("an atom cursor from the previous molecule picks nothing", async ({ page }) => {
+  await ready(page, 2);
+  await selectMolecule(page, "1-propanol");
+  const viewer = page.getByText("Molecule viewer", { exact: true }).first();
+  await viewer.focus();
+  for (let i = 0; i < 5; i++) {
+    await page.keyboard.press("n");
+  }
+  const selected = () =>
+    page.evaluate(
+      () =>
+        ((window as unknown as SimulationWindow).phet.joist.sim.selectedScreenProperty.value.model as NMRModel)
+          .selectedSignalProperty.value,
+    );
+  await page.keyboard.press("Enter");
+  expect(await selected()).not.toBeNull();
+  await selectMolecule(page, "2-propanol");
+  await viewer.focus();
+  await page.keyboard.press("Enter");
+  expect(await selected()).toBeNull();
 });

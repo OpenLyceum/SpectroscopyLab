@@ -8,10 +8,11 @@ import { MOLECULE_VIEWER_NODE_SETTINGS } from "../../SpectroscopyLabConstants.js
  *   drag     rotate (trackball about the screen x/y axes)
  *   wheel    zoom
  *   hover    tooltip describing the atom under the pointer
- *   click    pick the atom (the screen decides what that does — e.g. select its NMR signal)
+ *   click    pick the atom, on a screen that uses picks (NMR selects the atom's signal)
  *
  * The node is focusable: arrow keys rotate, +/− zoom, Home resets, N/P walk a keyboard cursor
- * through the atoms (announced) and Enter/Space picks it, so picking works without a pointer.
+ * through the atoms (announced) and, with `atomPicking`, Enter/Space picks it, so picking works
+ * without a pointer.
  */
 
 import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
@@ -109,6 +110,8 @@ class MoleculeCanvasNode extends CanvasNode {
 type SelfOptions = {
   /** Text for the tooltip and the keyboard-cursor announcement ("C 2 — 1.2 ppm"). */
   describeAtom?: (index: number) => string;
+  /** Whether a click or Enter/Space picks an atom. Leave off where the model ignores picks. */
+  atomPicking?: boolean;
 };
 
 export type MoleculeViewerNodeOptions = SelfOptions & NodeOptions;
@@ -119,6 +122,8 @@ export class MoleculeViewerNode extends Node {
   private readonly tooltip: Node;
   private readonly tooltipText: RichText;
   private readonly describeAtom: (index: number) => string;
+  private readonly atomPicking: boolean;
+  private readonly clearCursor: () => void;
   private readonly repaintMultilink: { dispose(): void };
   private readonly tooltipLink: () => void;
   private readonly colorListener: () => void;
@@ -133,6 +138,7 @@ export class MoleculeViewerNode extends Node {
     const options = optionize<MoleculeViewerNodeOptions, SelfOptions, NodeOptions>()(
       {
         describeAtom: (index) => defaultAtomDescription(model, index),
+        atomPicking: false,
         tagName: "div",
         focusable: true,
         accessibleName: a11y.accessibleNameStringProperty,
@@ -143,6 +149,7 @@ export class MoleculeViewerNode extends Node {
     super(options);
     this.model = model;
     this.describeAtom = options.describeAtom;
+    this.atomPicking = options.atomPicking;
 
     const hitArea = new Rectangle(viewBounds, { fill: "rgba(0,0,0,0)", cursor: "grab" });
     this.canvasNode = new MoleculeCanvasNode(model, viewBounds);
@@ -203,6 +210,12 @@ export class MoleculeViewerNode extends Node {
     model.hoveredAtomProperty.lazyLink(this.tooltipLink);
     model.rotationProperty.lazyLink(this.tooltipLink);
 
+    // An atom number means nothing in another molecule.
+    this.clearCursor = () => {
+      this.atomCursor = -1;
+    };
+    model.moleculeProperty.lazyLink(this.clearCursor);
+
     hitArea.addInputListener(this.createPointerListener(hitArea));
     this.keyboardListener = this.createKeyboardListener();
     this.addInputListener(this.keyboardListener);
@@ -251,7 +264,7 @@ export class MoleculeViewerNode extends Node {
         activePointer.removeInputListener(dragListener);
       }
       activePointer = null;
-      if (event && travelled < CLICK_SLOP) {
+      if (this.atomPicking && event && travelled < CLICK_SLOP) {
         const p = this.localPoint(event);
         const atom = this.canvasNode.moleculeRenderer.pick(p.x, p.y);
         if (atom !== null) {
@@ -303,7 +316,7 @@ export class MoleculeViewerNode extends Node {
       ...SpectroscopyLabHotkeyData.RESET_VIEW.keyStringProperties,
       ...SpectroscopyLabHotkeyData.NEXT_ATOM.keyStringProperties,
       ...SpectroscopyLabHotkeyData.PREVIOUS_ATOM.keyStringProperties,
-      ...SpectroscopyLabHotkeyData.PICK_ATOM.keyStringProperties,
+      ...(this.atomPicking ? SpectroscopyLabHotkeyData.PICK_ATOM.keyStringProperties : []),
     ];
     const actions: Record<string, () => void> = {
       arrowLeft: () => model.rotate([0, 1, 0], -KEY_ROTATION),
@@ -373,6 +386,7 @@ export class MoleculeViewerNode extends Node {
     for (const property of this.canvasNode.overlayColorProperties) {
       property.unlink(this.colorListener);
     }
+    this.model.moleculeProperty.unlink(this.clearCursor);
     this.model.hoveredAtomProperty.unlink(this.tooltipLink);
     this.model.rotationProperty.unlink(this.tooltipLink);
     this.keyboardListener.dispose();
