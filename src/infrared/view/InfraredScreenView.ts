@@ -132,6 +132,7 @@ export class InfraredScreenView extends ScreenView {
         }),
       pdomDependencies: [a11y.lineWidthValueStringProperty],
       keyboardStep: INFRARED_SCREEN_VIEW_SETTINGS.WIDTH_SLIDER_KEYBOARD_STEP,
+      shiftKeyboardStep: 1,
     });
     const widthLabelProperty = new PatternStringProperty(strings.lineWidthStringProperty, {
       value: new DerivedProperty([model.halfWidthProperty], (w) => toFixed(w, 0)),
@@ -144,6 +145,7 @@ export class InfraredScreenView extends ScreenView {
       ...SPECTROSCOPY_LAB_SLIDER_OPTIONS,
       constrainValue: (value: number) => roundSymmetric(value / TEMPERATURE_STEP) * TEMPERATURE_STEP,
       keyboardStep: TEMPERATURE_STEP * 5,
+      shiftKeyboardStep: TEMPERATURE_STEP,
       accessibleName: strings.temperatureNameStringProperty,
       pdomCreateAriaValueText: (value: number | null) =>
         StringUtils.fillIn(a11y.temperatureValueStringProperty.value, {

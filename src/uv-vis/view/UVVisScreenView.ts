@@ -123,6 +123,7 @@ export class UVVisScreenView extends ScreenView {
       ...SPECTROSCOPY_LAB_SLIDER_OPTIONS,
       constrainValue: (value: number) => roundSymmetric(value * CONCENTRATION_STEPS) / CONCENTRATION_STEPS,
       keyboardStep: 5 / CONCENTRATION_STEPS,
+      shiftKeyboardStep: 1 / CONCENTRATION_STEPS,
       accessibleName: strings.concentrationNameStringProperty,
       pdomCreateAriaValueText: () =>
         StringUtils.fillIn(a11y.concentrationValueStringProperty.value, { value: concentrationValueProperty.value }),
@@ -132,6 +133,7 @@ export class UVVisScreenView extends ScreenView {
       ...SPECTROSCOPY_LAB_SLIDER_OPTIONS,
       constrainValue: (value: number) => roundSymmetric(value / PATH_LENGTH_STEP) * PATH_LENGTH_STEP,
       keyboardStep: PATH_LENGTH_STEP,
+      shiftKeyboardStep: PATH_LENGTH_STEP,
       accessibleName: strings.pathLengthNameStringProperty,
       pdomCreateAriaValueText: (value: number | null) =>
         StringUtils.fillIn(a11y.pathLengthValueStringProperty.value, {

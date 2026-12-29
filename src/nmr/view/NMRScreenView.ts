@@ -115,6 +115,7 @@ export class NMRScreenView extends ScreenView {
         ...SPECTROSCOPY_LAB_NUMBER_CONTROL_OPTIONS.sliderOptions,
         constrainValue: (value: number) => roundSymmetric(value / FIELD_STEP) * FIELD_STEP,
         keyboardStep: FIELD_STEP,
+        shiftKeyboardStep: FIELD_STEP,
         majorTicks: [60, 300, 600].map((value) => ({ value })),
       },
       accessibleName: strings.fieldStringProperty,
